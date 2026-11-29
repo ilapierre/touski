@@ -94,7 +94,11 @@ def create_food(data: AddFood, db: Session = Depends(get_session_dependency)):
 
 # PUT Modification d'un aliment
 @router.put("/{food_id}")
-def update_food(food_id: int, Food: Food, db: Session = Depends(get_session_dependency)):
+def update_food(
+    food_id: int, 
+    data : AddFood,
+    db: Session = Depends(get_session_dependency),
+):
  try:
      db_food = db.query(Food).filter(Food.id == food_id).first()
      if not db_food:
@@ -102,10 +106,13 @@ def update_food(food_id: int, Food: Food, db: Session = Depends(get_session_depe
              status_code=status.HTTP_404_NOT_FOUND,
               detail=f"Aliment avec l'ID {food_id} non trouvé."
             )
-     for key, value in Food.dict().items():
-          setattr(db_food, key, value)       
+     update_food = data.dict(exclude_unset=True)
+     for key, value in update_food.items():
+          setattr(db_food, key, value)   
+              
      db.commit()
      db.refresh(db_food)
+     
      return {
         "message": f"Aliment {food_id} mis à jour avec succès !",
         "data": db_food
