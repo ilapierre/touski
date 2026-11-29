@@ -16,7 +16,6 @@ Offset = Annotated[int, Query(ge=0, description="Nombre d'aliments à sauter")]
 
 #Modèles Pydantic pour la validation des données
 class AddFood(BaseModel): 
-    id: int
     name: str
     image_url: str | None = None
     per: str | None = None
