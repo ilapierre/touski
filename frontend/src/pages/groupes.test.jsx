@@ -131,4 +131,57 @@ describe("Composant groupes", () => {
     expect(await screen.findByText("Utilisateurs introuvable"));
     expect(screen.getByPlaceholderText("Entrez le courriel de l'invité")).toBeInTheDocument;
   });
+
+it("ajout un membre lorsque le courriel existe et que la requête réussit", async () => {
+  const userEmail = "123@test.com";
+  localStorage.setItem("token", "test-token");
+  localStorage.setItem("activeGroupId", "1");
+
+  fetch
+    .mockResolvedValueOnce({
+      ok: true,
+      json: async () => [{ id: 1, email: userEmail, nickname: null, role: "owner"}],
+    })
+    .mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({ email: userEmail}),
+    })
+    .mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({ name: "Mon Groupe"}),
+    })
+    .mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({
+        membre: { id: 2, email: "321@test.com", nickname: "Testing", role: "standart"},
+      }),
+    })
+    .mockResolvedValueOnce({
+      ok: true,
+      json: async () => [
+        { id: 1, email: userEmail, nickname: null, role: "owner"},
+        { id: 2, email: "321@test.com", nickname: "Testing", role: "standart"},
+      ],
+    });
+
+    render(
+      <MemoryRouter>
+        <Groupes groupeId={1} />
+      </MemoryRouter>
+    );
+
+    fireEvent.click(await screen.findByText("Inviter un membre"));
+    fireEvent.change(screen.getByPlaceholderText("Entrez le courriel de l'invité"), {
+      target: { value: "321@test.com"},
+    });
+    fireEvent.change(screen.getByPlaceholderText("Surnom"), {
+      target: { value: "Testing"},
+    });
+    fireEvent.click(screen.getByText("Ajouter"));
+
+    expect(await screen.findByText("321@test.com")).toBeInTheDocument();
+    expect(await screen.findByText("Testing")).toBeInTheDocument();
+    expect(screen.queryByPlaceholderText("Entrez le courriel de l'invité")).not.toBeInTheDocument();
+});
+  // Fin du composant Groupe
 });
