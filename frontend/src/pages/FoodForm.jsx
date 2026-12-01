@@ -34,6 +34,7 @@ const FoodForm = () => {
   const navigate = useNavigate();
   const token = localStorage.getItem("token");
   const isLoggedIn = !!token;
+  const [fichier, setFichier] = useState(null);
 
 
 
@@ -69,6 +70,7 @@ const FoodForm = () => {
       ...formData,
       [name]: name === "quantite" ? parseInt(value) || 0 : value,
     });
+    setFichier(URL.createObjectURL(e.target.files[0]));
   };
 
   const validate = () => {
@@ -173,11 +175,10 @@ const FoodForm = () => {
         <div className="control">
           <label>URL de l'image</label>
           <input
-            type="text"
-            name="image_url"
-            value={formData.image_url}
+            type="file"
+            name="food_image"
             onChange={handleChange}
-          />
+          /> {fichier && <img src={fichier}/>}
         </div>
 
         <div className="control">
