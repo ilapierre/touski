@@ -84,4 +84,51 @@ describe("Composant groupes", () => {
     expect(await screen.findByText("Supprimer Groupe")).toBeInTheDocument();
     expect(await screen.findByText("Inviter un membre")).toBeInTheDocument();
   });
+
+  // Bouton inviter un membre
+  it("affiche un message d'erreur si aucun utilisateur n'existe avec le courriel saisi ", async () => {
+    const userEmail = "123@test.com";
+    localStorage.setItem("token", "test-token");
+    localStorage.setItem("activeGroupId", "1");
+
+    fetch
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => [
+          { id: 1, email: userEmail, nickname: null, role: "owner" },
+        ],
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({ email: userEmail }),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({ name: "Mon Groupe" }),
+      })
+      .mockResolvedValueOnce({
+        ok: false,
+        json: async () => ({
+          detail: "Utilisateurs introuvable",
+        }),
+      });
+
+    render(
+      <MemoryRouter>
+        <Groupes groupeId={1} />
+      </MemoryRouter>,
+    );
+
+    fireEvent.click(await screen.findByText("Inviter un membre"));
+    fireEvent.change(screen.getByPlaceholderText("Entrez le courriel de l'invité"), {
+      target: { value: "testcourriel@test.com"},
+    });
+    fireEvent.change(screen.getByPlaceholderText("Surnom"), {
+      target: { value: "Testing"},
+    });
+    fireEvent.click(screen.getByText("Ajouter"));
+    
+    expect(await screen.findByText("Utilisateurs introuvable"));
+    expect(screen.getByPlaceholderText("Entrez le courriel de l'invité")).toBeInTheDocument;
+  });
 });
