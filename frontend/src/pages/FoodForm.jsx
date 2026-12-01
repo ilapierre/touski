@@ -1,12 +1,13 @@
 import "./FoodForm.css";
-import FoodCard from "../components/FoodCard.jsx";
 import { useState, useEffect } from "react";
 import { useParams } from "react-router-dom";
+import { useNavigate } from "react-router";
 
 const API_URL = "/api";
 
 const FoodForm = () => {
   const { alimentId } = useParams();
+
   const [formData, setFormData] = useState(() => {
     if (alimentId) {
       const storedFoods = JSON.parse(localStorage.getItem("aliments")) || [];
@@ -29,6 +30,12 @@ const FoodForm = () => {
   const [error, setError] = useState({});
   const setMessage = useState("");
   const setIsLoading = useState(false);
+  const setCurrentUserEmail = useState("");
+  const navigate = useNavigate();
+  const token = localStorage.getItem("token");
+  const isLoggedIn = !!token;
+
+
 
   useEffect(() => {
     if (alimentId) {
@@ -36,7 +43,25 @@ const FoodForm = () => {
     } else {
       document.title = "Ajouter un aliment";
     }
-  }, [alimentId, formData.nom]);
+
+    const fetchData = async () => {
+      try {
+        setIsLoading(true);
+        const userResponse = await fetch("/api/auth/moi", {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        if (userResponse.ok) {
+          const userData = await userResponse.json();
+          setCurrentUserEmail(userData.email);
+        }
+      } catch (error) {
+        setError("Erreur lors de la connexion au serveur. Veuillez réessayer.")
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    fetchData();
+  }, [alimentId, formData.nom, navigate, isLoggedIn, token]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -62,11 +87,21 @@ const FoodForm = () => {
     return Object.keys(errs).length === 0;
   };
 
+
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!validate()) return;
     setMessage("");
+    setError({});
     setIsLoading(true);
+
+    if (!isLoggedIn) {
+      navigate("/connexion");
+      setIsLoading(false);
+      return;
+    }
+
     let storedFoods = JSON.parse(localStorage.getItem("aliments")) || [];
     if (alimentId) {
       try {
@@ -74,6 +109,7 @@ const FoodForm = () => {
           method: "PUT",
           headers: {
             "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
           },
           body: JSON.stringify(formData),
         });
@@ -99,6 +135,7 @@ const FoodForm = () => {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
           },
           body: JSON.stringify(formData),
         });
@@ -117,87 +154,87 @@ const FoodForm = () => {
   };
   return (
     <div className="form-container">
-        <h2 className="title">
-          {alimentId ? "Modifier l'aliment" : "Ajouter un aliment"}
-        </h2>
-        <form onSubmit={handleSubmit}>
-          <div className="control">
-            <label>Nom</label>
-            <input
-              type="text"
-              name="nom"
-              value={formData.nom}
-              onChange={handleChange}
-              required
-            />
-            {error.nom && <span className="error">{error.nom}</span>}
-          </div>
+      <h2 className="title">
+        {alimentId ? "Modifier l'aliment" : "Ajouter un aliment"}
+      </h2>
+      <form onSubmit={handleSubmit}>
+        <div className="control">
+          <label>Nom</label>
+          <input
+            type="text"
+            name="nom"
+            value={formData.nom}
+            onChange={handleChange}
+            required
+          />
+          {error.nom && <span className="error">{error.nom}</span>}
+        </div>
 
-          <div className="control">
-            <label>URL de l'image</label>
-            <input
-              type="text"
-              name="image_url"
-              value={formData.image_url}
-              onChange={handleChange}
-            />
-          </div>
+        <div className="control">
+          <label>URL de l'image</label>
+          <input
+            type="text"
+            name="image_url"
+            value={formData.image_url}
+            onChange={handleChange}
+          />
+        </div>
 
-          <div className="control">
-            <label>Calories (kcal)</label>
-            <input
-              type="text"
-              name="calories"
-              value={formData.calories}
-              onChange={handleChange}
-            />
-            {error.calories && <span className="error">{error.calories}</span>}
-          </div>
+        <div className="control">
+          <label>Calories (kcal)</label>
+          <input
+            type="text"
+            name="calories"
+            value={formData.calories}
+            onChange={handleChange}
+          />
+          {error.calories && <span className="error">{error.calories}</span>}
+        </div>
 
-          <div className="control">
-            <label>Gras (g)</label>
-            <input
-              type="text"
-              name="gras"
-              value={formData.gras}
-              onChange={handleChange}
-            />
-            {error.gras && <span className="error">{error.gras}</span>}
-          </div>
+        <div className="control">
+          <label>Gras (g)</label>
+          <input
+            type="text"
+            name="gras"
+            value={formData.gras}
+            onChange={handleChange}
+          />
+          {error.gras && <span className="error">{error.gras}</span>}
+        </div>
 
-          <div className="control">
-            <label>Protéines (g)</label>
-            <input
-              type="text"
-              name="protéines"
-              value={formData.proteines}
-              onChange={handleChange}
-            />
-            {error.proteines && (
-              <span className="error">{error.proteines}</span>
-            )}
-          </div>
+        <div className="control">
+          <label>Protéines (g)</label>
+          <input
+            type="text"
+            name="protéines"
+            value={formData.proteines}
+            onChange={handleChange}
+          />
+          {error.proteines && (
+            <span className="error">{error.proteines}</span>
+          )}
+        </div>
 
-          <div className="control">
-            <label>Glucides (g)</label>
-            <input
-              type="text"
-              name="glucides"
-              value={formData.glucides}
-              onChange={handleChange}
-            />
-            {error.glucides && <span className="error">{error.glucides}</span>}
-          </div>
+        <div className="control">
+          <label>Glucides (g)</label>
+          <input
+            type="text"
+            name="glucides"
+            value={formData.glucides}
+            onChange={handleChange}
+          />
+          {error.glucides && <span className="error">{error.glucides}</span>}
+        </div>
 
-          <div className="btn_actions">
-            <button type="submit" className="btn_submit">
-              Enregistrer
-            </button>
-            <button type="button" className="btn_cancel" onClick={() => "/"}>
-              Annuler
-            </button>
-          </div>
-        </form>
+        <div className="btn_actions">
+          <button type="submit" className="btn_submit">
+            Enregistrer
+          </button>
+          <button type="button" className="btn_cancel" onClick={() => navigate("/")}>
+            Annuler
+          </button>
+        </div>
+      </form>
     </div>
   );
 };
