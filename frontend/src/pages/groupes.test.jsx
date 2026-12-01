@@ -241,6 +241,7 @@ it("affiche le courriel, le surnom, le sélecteur de rôle et le bouton Retirer 
     expect(screen.getByRole("option", { name: "Privilégie"})).toBeInTheDocument();
     expect(screen.getByRole("option", { name: "Standard"})).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Retirer"})).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Supprimer Groupe"})).toBeInTheDocument();
 });
   // Fin du composant Groupe
 });
