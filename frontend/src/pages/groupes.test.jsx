@@ -183,5 +183,64 @@ it("ajout un membre lorsque le courriel existe et que la requête réussit", asy
     expect(await screen.findByText("Testing")).toBeInTheDocument();
     expect(screen.queryByPlaceholderText("Entrez le courriel de l'invité")).not.toBeInTheDocument();
 });
+
+// Page en tant que proproétaire
+it("affiche le courriel, le surnom, le sélecteur de rôle et le bouton Retirer pour le nouveau membre", async () => {
+  const userEmail = "123@test.com";
+  localStorage.setItem("token", "test-token");
+  localStorage.setItem("activeGroupId", "1");
+
+  fetch
+    .mockResolvedValueOnce({
+      ok: true,
+      json: async () => [{ id: 1, email: userEmail, nickname: null, role: "owner"}],
+    })
+    .mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({ email: userEmail}),
+    })
+    .mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({ name: "Mon Groupe"}),
+    })
+    .mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({
+        membre: { id: 2, email: "321@test.com", nickname: "Testing", role: "standart"},
+      }),
+    })
+    .mockResolvedValueOnce({
+      ok: true,
+      json: async () => [
+        { id: 1, email: userEmail, nickname: null, role: "owner"},
+        { id: 2, email: "321@test.com", nickname: "Testing", role: "standart"},
+      ],
+    });
+
+    render(
+      <MemoryRouter>
+        <Groupes groupeId={1} />
+      </MemoryRouter>
+    );
+
+    fireEvent.click(await screen.findByText("Inviter un membre"));
+    fireEvent.change(screen.getByPlaceholderText("Entrez le courriel de l'invité"), {
+      target: {value: "321@test.com" },
+    });
+    fireEvent.change(screen.getByPlaceholderText("Surnom"), {
+      target: { value: "Testing",}
+    });
+    fireEvent.click(screen.getByText("Ajouter"));
+
+    expect(await screen.findByText("321@test.com")).toBeInTheDocument();
+    expect(await screen.findByText("Testing")).toBeInTheDocument();
+
+    const roleSelect =  screen.getByRole("combobox");
+    expect(roleSelect).toBeInTheDocument();
+    expect(screen.getByRole("option", { name: "Propriétaire"})).toBeInTheDocument();
+    expect(screen.getByRole("option", { name: "Privilégie"})).toBeInTheDocument();
+    expect(screen.getByRole("option", { name: "Standard"})).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Retirer"})).toBeInTheDocument();
+});
   // Fin du composant Groupe
 });
