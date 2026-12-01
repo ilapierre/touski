@@ -5,6 +5,8 @@ from fastapi import HTTPException, Request, APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 from sqlalchemy.orm import selectinload
 from touski.db.database import get_session_dependency
+from touski.models.users import User
+from touski.core.dependencies import get_current_user
 from touski.models import Food
 from touski.restrictions import Restriction
 from touski.services.restriction_service import blocked_food_ids
@@ -28,6 +30,9 @@ class AddFood(BaseModel):
     carbohydrates: int | None = None
     quantity: int | None = None
     
+def check_user(user_id: int, current_user: User):
+    if user_id != current_user.id:
+        raise HTTPException(status_code=403, detail="Accès refusé")
 
 def food_out(food: Food, base_url: str) -> dict:
     allergens = sorted(r.restriction for r in food.restrictions)
@@ -85,7 +90,17 @@ def get_food(food_id: int, request: Request, session=Depends(get_session_depende
 
 # POST Créer un aliment (ajout manuel)
 @router.post("/addFood", status_code=201)
-def create_food(data: AddFood, db: Session = Depends(get_session_dependency)):
+def create_food(
+    user_id: int,
+    data: AddFood, 
+    db: Session = Depends(get_session_dependency), 
+    current_user: dict = Depends(get_current_user),
+ ):
+ if "create_food" not in current_user.get("permissions", []):
+    raise HTTPException(
+        status_code=403,
+        detail="Vous n'avez pas la permission de créer un aliment."
+        )
  try:
   new_food = AddFood(
     name = data.name,
@@ -115,10 +130,17 @@ def create_food(data: AddFood, db: Session = Depends(get_session_dependency)):
 # PUT Modification d'un aliment
 @router.put("/{food_id}")
 def update_food(
+    user_id: int,
     food_id: int, 
     data : AddFood,
     db: Session = Depends(get_session_dependency),
+    current_user: dict = Depends(get_current_user),
 ):
+ if "update_food" not in current_user.get("permissions", []):
+       raise HTTPException(
+           status_code=403,
+           detail="Vous n'avez pas la permission de modifier un aliment."
+           ) 
  try:
      db_food = db.query(Food).filter(Food.id == food_id).first()
      if not db_food:
