@@ -2,6 +2,8 @@ import "./Profil.css";
 import photoProfilDefault from "../assets/photo-profil-vide.jpg";
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router";
+import RestrictionModal from "../components/RestrictionModal";
+import { useRestrictions } from "../restrictions";
 
 const API_URL = "/api";
 
@@ -10,8 +12,14 @@ function Profil() {
   const [edition, setEdition] = useState(false);
   const [form, setForm] = useState({ name: "", email: "", password: "" });
   const [apercuPhoto, setApercuPhoto] = useState(null);
+  const [fichierPhoto, setFichierPhoto] = useState(null);
   const [erreur, setErreur] = useState("");
   const navigate = useNavigate();
+
+  //pour les restrictions
+  const [showModal, setShowModal] = useState(false);
+  const [restrictions, setRestrictions] = useState([]); // clés (ex. "nuts")
+  const { label: libelle } = useRestrictions();
 
   useEffect(() => {
     async function chargerProfil() {
@@ -28,6 +36,18 @@ function Profil() {
     chargerProfil();
   }, [navigate]);
 
+  const userId = user?.id;
+  useEffect(() => {
+    if (!userId) return;
+    async function chargerRestrictions() {
+      const res = await fetch(`${API_URL}/restrictions/${userId}/restrictions`, {
+        headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
+      });
+      if (res.ok) setRestrictions((await res.json()).restrictions);
+    }
+    chargerRestrictions();
+  }, [userId]);
+
   function ouvrirEdition() {
     setForm({ name: user.name, email: user.email, password: "" });
     setErreur("");
@@ -36,12 +56,14 @@ function Profil() {
 
   function annuler() {
     setApercuPhoto(null);
+    setFichierPhoto(null);
     setEdition(false);
   }
 
   function changerPhoto(e) {
     const fichier = e.target.files[0];
     if (fichier) {
+      setFichierPhoto(fichier);
       setApercuPhoto(URL.createObjectURL(fichier));
     }
   }
@@ -50,7 +72,6 @@ function Profil() {
     e.preventDefault();
     setErreur("");
 
-    // On n'envoie le mot de passe que s'il a été rempli
     const donnees = { name: form.name, email: form.email };
     if (form.password) {
       donnees.password = form.password;
@@ -80,7 +101,29 @@ function Profil() {
       return;
     }
 
-    setUser(await res.json());
+    let userMaj = await res.json();
+
+    if (fichierPhoto) {
+      const formData = new FormData();
+      formData.append("photo", fichierPhoto);
+
+      const resPhoto = await fetch(`${API_URL}/users/moi/photo`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
+        body: formData,
+      });
+
+      if (!resPhoto.ok) {
+        const data = await resPhoto.json().catch(() => ({}));
+        setErreur(data.detail || "Erreur lors de l'envoi de la photo");
+        return;
+      }
+      userMaj = await resPhoto.json();
+    }
+
+    setUser(userMaj);
+    setApercuPhoto(null);
+    setFichierPhoto(null);
     setEdition(false);
   }
 
@@ -175,8 +218,32 @@ function Profil() {
 
       <section className="profil-section">
         <h3>Mes restrictions alimentaires :</h3>
-        <p className="profil-vide">Aucune restriction pour l'instant.</p>
+        {restrictions.length === 0 ? (
+          <p className="profil-vide">Aucune restriction pour l'instant.</p>
+        ) : (
+          <ul>
+            {restrictions.map((key) => (
+              <li key={key}>{libelle(key)}</li>
+            ))}
+          </ul>
+        )}
+        <button
+          type="button"
+          className="profil-restrictions-btn"
+          onClick={() => setShowModal(true)}
+        >
+          <span aria-hidden="true">✎</span> Modifier
+        </button>
       </section>
+
+      {showModal && (
+        <RestrictionModal
+          userId={user.id}
+          selected={restrictions}
+          onClose={() => setShowModal(false)}
+          onSaved={setRestrictions}
+        />
+      )}
 
       <section className="profil-section">
         <h3>Groupe :</h3>

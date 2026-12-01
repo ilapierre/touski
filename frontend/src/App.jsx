@@ -1,14 +1,15 @@
 import { Navigate, Route, Routes } from "react-router";
-import TopBar from './components/TopBar'
-import Landing from './pages/Landing'
+import TopBar from "./components/navigation/TopBar";
+import Landing from "./pages/Landing";
 import Profil from "./pages/Profil";
-import Foods from './pages/Foods'
-import Recipes from './pages/Recipes'
+import Foods from "./pages/Foods";
+import Recipes from "./pages/Recipes";
 import Connexion from "./pages/Connexion";
 import Inscription from "./pages/Inscription";
 import Groupes from "./pages/groupes";
-import Abonnement from "./pages/Abonnement"
 import FoodForm from "./pages/FoodForm";
+import Abonnement from "./pages/Abonnement";
+import Frigo from "./pages/Frigo";
 
 // Si pas connecté, on redirige vers la connexion
 function RouteProtegee({ children }) {
@@ -26,6 +27,14 @@ function App() {
         <Route path="/" element={<Landing />} />
         <Route path="/foods" element={<Foods />} />
         <Route path="/recipes" element={<Recipes />} />
+        <Route
+          path="/frigo"
+          element={
+            <RouteProtegee>
+              <Frigo />
+            </RouteProtegee>
+          }
+        />
         <Route path="/connexion" element={<Connexion />} />
         <Route path="/inscription" element={<Inscription />} />
         <Route
