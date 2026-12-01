@@ -23,12 +23,10 @@ Offset = Annotated[int, Query(ge=0, description="Nombre d'aliments à sauter")]
 class AddFood(BaseModel): 
     name: str
     image_url: str | None = None
-    per: str | None = None
     calories: int | None = None
     fat: int | None = None
     proteines: int | None = None
     carbohydrates: int | None = None
-    quantity: int | None = None
     
 def check_user(user_id: int, current_user: User):
     if user_id != current_user.id:
@@ -104,12 +102,10 @@ def create_food(
   new_food = AddFood(
     name = data.name,
     image_url = data.image_url,
-    per = data.per,
     calories = data.calories,
     fat = data.fat,
     proteines = data.proteines,
     carbohydrates = data.carbohydrates,
-    quantity = data.quantity,
 )
   db.add(new_food)
   db.commit()
