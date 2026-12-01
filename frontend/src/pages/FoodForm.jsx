@@ -121,7 +121,6 @@ const FoodForm = () => {
   };
   return (
     <div className="form-container">
-      <FoodCard>
         <h2 className="title">
           {alimentId ? "Modifier l'aliment" : "Ajouter un aliment"}
         </h2>
@@ -225,7 +224,6 @@ const FoodForm = () => {
             </button>
           </div>
         </form>
-      </FoodCard>
     </div>
   );
 };
