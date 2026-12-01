@@ -20,12 +20,10 @@ const FoodForm = () => {
     return {
       nom: "",
       image_url: "",
-      per: "",
       calories: "",
       gras: "",
       proteines: "",
       glucides: "",
-      quantite: "",
     };
   });
   const [error, setError] = useState({});
