@@ -91,7 +91,6 @@ def get_food(food_id: int, request: Request, session=Depends(get_session_depende
 # POST Créer un aliment (ajout manuel)
 @router.post("/addFood", status_code=201)
 def create_food(
-    user_id: int,
     data: AddFood, 
     db: Session = Depends(get_session_dependency), 
     current_user: dict = Depends(get_current_user),
@@ -130,7 +129,6 @@ def create_food(
 # PUT Modification d'un aliment
 @router.put("/{food_id}")
 def update_food(
-    user_id: int,
     food_id: int, 
     data : AddFood,
     db: Session = Depends(get_session_dependency),
