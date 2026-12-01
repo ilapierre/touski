@@ -72,7 +72,7 @@ def delete_recipe(recipe_id: int):
 
 
 # POST Génération d'une recette par l'IA (abonnement requis)
-@router.post("/generer", status_code=201)
+@router.post("/genai", status_code=201)
 def generate_recipe_ai():
     return {"message": "Recette générée par l'IA"}
 
