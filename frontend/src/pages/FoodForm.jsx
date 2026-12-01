@@ -51,8 +51,6 @@ const FoodForm = () => {
   const validate = () => {
     let errs = {};
     if (!formData.nom.trim()) errs.nom = "Le nom est requis !";
-    if (!formData.quantite || formData.quantite <= 0)
-      errs.quantite = "Veuillez entrez une quantité valide !";
     if (formData.calories < 0)
       errs.calories = "Veuillez entrez un nombre de calories valide !";
     if (formData.gras < 0)
@@ -148,17 +146,7 @@ const FoodForm = () => {
           </div>
 
           <div className="control">
-            <label>Per</label>
-            <input
-              type="text"
-              name="per"
-              value={formData.per}
-              onChange={handleChange}
-            />
-          </div>
-
-          <div className="control">
-            <label>Calories</label>
+            <label>Calories (kcal)</label>
             <input
               type="text"
               name="calories"
@@ -169,7 +157,7 @@ const FoodForm = () => {
           </div>
 
           <div className="control">
-            <label>Gras</label>
+            <label>Gras (g)</label>
             <input
               type="text"
               name="gras"
@@ -180,7 +168,7 @@ const FoodForm = () => {
           </div>
 
           <div className="control">
-            <label>Protéines</label>
+            <label>Protéines (g)</label>
             <input
               type="text"
               name="protéines"
@@ -193,7 +181,7 @@ const FoodForm = () => {
           </div>
 
           <div className="control">
-            <label>Glucides</label>
+            <label>Glucides (g)</label>
             <input
               type="text"
               name="glucides"
@@ -201,18 +189,6 @@ const FoodForm = () => {
               onChange={handleChange}
             />
             {error.glucides && <span className="error">{error.glucides}</span>}
-          </div>
-
-          <div className="control">
-            <label>Quantité</label>
-            <input
-              type="text"
-              name="quantite"
-              value={formData.quantite}
-              onChange={handleChange}
-              required
-            />
-            {error.quantite && <span className="error">{error.quantite}</span>}
           </div>
 
           <div className="btn_actions">
