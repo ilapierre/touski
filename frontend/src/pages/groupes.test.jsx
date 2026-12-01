@@ -184,7 +184,7 @@ it("ajout un membre lorsque le courriel existe et que la requête réussit", asy
     expect(screen.queryByPlaceholderText("Entrez le courriel de l'invité")).not.toBeInTheDocument();
 });
 
-// Page en tant que proproétaire
+// Page d'ajout en tant que propriétaire
 it("affiche le courriel, le surnom, le sélecteur de rôle et le bouton Retirer pour le nouveau membre", async () => {
   const userEmail = "123@test.com";
   localStorage.setItem("token", "test-token");
@@ -243,5 +243,62 @@ it("affiche le courriel, le surnom, le sélecteur de rôle et le bouton Retirer 
     expect(screen.getByRole("button", { name: "Retirer"})).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Supprimer Groupe"})).toBeInTheDocument();
 });
+
+// Page d'ajout en tant que privilégie
+it("affiche le courriel, le surnom, le sélecteur de rôle et le btn Retirer sans le btn de Supprime Groupe", async () => {
+  const userEmail = "123@test.com";
+  localStorage.setItem("token", "test-token");
+  localStorage.setItem("activeGroupId", "1");
+
+  fetch
+    .mockResolvedValueOnce({
+      ok: true,
+      json: async () => [{ id: 1, email: userEmail, nickname: null, role: "privileged"}],
+    })
+    .mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({ email: userEmail}),
+    })
+    .mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({ name: "Mon Groupe"}),
+    })
+    .mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({
+        membre: { id: 2, email: "321@test.com", nickname: "Testing", role: "standard"},
+      }),
+    })
+    .mockResolvedValueOnce({
+      ok: true,
+      json: async () => [
+        { id: 1, email: userEmail, nickname: null, role: "privileged"},
+        { id: 2, email: "321@test.com", nickname: "Testing", role: "standard"},
+      ],
+    });
+
+    render(
+      <MemoryRouter>
+        <Groupes groupeId={1} />
+      </MemoryRouter>
+    );
+
+    fireEvent.click(await screen.findByText("Inviter un membre"));
+    fireEvent.change(screen.getByPlaceholderText("Entrez le courriel de l'invité"), {
+      target: {value: "321@test.com" },
+    });
+    fireEvent.change(screen.getByPlaceholderText("Surnom"), {
+      target: { value: "Testing",}
+    });
+    fireEvent.click(screen.getByText("Ajouter"));
+
+    expect(await screen.findByText("321@test.com")).toBeInTheDocument();
+    expect(await screen.findByText("Testing")).toBeInTheDocument();
+
+    expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Retirer" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Supprimer Groupe" })).not.toBeInTheDocument();
+});
+
   // Fin du composant Groupe
 });
