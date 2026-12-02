@@ -263,7 +263,7 @@ function Profil() {
         <button
           type="button"
           className="profil-restrictions-btn"
-          onClick={() => navigate("/groupe")}
+          onClick={() => navigate("/groupes")}
         >
           <span aria-hidden="true">✎</span> Ajouter
         </button>
