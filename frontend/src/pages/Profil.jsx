@@ -51,6 +51,21 @@ function Profil() {
     chargerRestrictions();
   }, [userId]);
 
+  const [groupes, setGroupes] = useState([]);
+
+  useEffect(() => {
+    async function chargerGroupes() {
+      const res = await fetch(`${API_URL}/groupes/`, {
+        headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
+      });
+      if (!res.ok) return;
+      const data = await res.json();
+      console.log("groupes :", data);
+      setGroupes(Array.isArray(data) ? data : (data.groupes ?? []));
+    }
+    chargerGroupes();
+  }, []);
+
   function ouvrirEdition() {
     setForm({ name: user.name, email: user.email, password: "" });
     setErreur("");
@@ -183,7 +198,7 @@ function Profil() {
                 <input
                   type="password"
                   value={form.password}
-                  placeholder="Laisser vide pour ne pas changer"
+                  placeholder="Laisser vide pour ne pas changer (mot de passe)"
                   onChange={(e) =>
                     setForm({ ...form, password: e.target.value })
                   }
@@ -250,23 +265,15 @@ function Profil() {
 
       <section className="profil-section">
         <h3>Groupe :</h3>
-        {user.groupe ? (
-          <Link
-            to={`/groupe/${user.groupe.id}`}
-            className="profil-groupe-carte"
-          >
-            {user.groupe.nom}
-          </Link>
+        {groupes.length > 0 ? (
+          groupes.map((groupe) => (
+            <Link key={groupe.id} to="/groupes" className="profil-groupe-carte">
+              {groupe.name}
+            </Link>
+          ))
         ) : (
           <p className="profil-vide">Aucun groupe pour l'instant.</p>
         )}
-        <button
-          type="button"
-          className="profil-restrictions-btn"
-          onClick={() => navigate("/groupes")}
-        >
-          <span aria-hidden="true">✎</span> Ajouter
-        </button>
       </section>
 
       <section className="profil-section profil-frigo">

@@ -171,7 +171,9 @@
   color: inherit;
   font: inherit;
   cursor: pointer;
-  transition: background 0.15s ease, transform 0.15s ease;
+  transition:
+    background 0.15s ease,
+    transform 0.15s ease;
 }
 
 .profil-restrictions-btn:hover {
@@ -251,6 +253,19 @@
   transform: translateY(-4px);
   box-shadow: 0 12px 24px rgba(0, 0, 0, 0.12);
   border-color: #7fc47f;
+}
+.profil-groupe-carte {
+  display: block;
+  padding: 0.75rem 1rem;
+  border: 1px solid #d8dee4;
+  border-radius: 8px;
+  color: inherit;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.profil-groupe-carte:hover {
+  background: #eef7ee;
 }
 
 /* ===== Mobile ===== */
