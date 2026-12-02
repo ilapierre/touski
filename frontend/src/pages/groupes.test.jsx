@@ -300,5 +300,41 @@ it("affiche le courriel, le surnom, le sélecteur de rôle et le btn Retirer san
     expect(screen.queryByRole("button", { name: "Supprimer Groupe" })).not.toBeInTheDocument();
 });
 
+// Page d'ajout en tant que standard
+it("affiche seulement la liste des membres", async () => {
+  const userEmail = "123@test.com";
+  localStorage.setItem("token", "test-token");
+  localStorage.setItem("activeGroupId", "1");
+
+  fetch
+    .mockResolvedValueOnce({
+      ok: true,
+      json: async () => [
+        { id: 1, email: userEmail, nickname: null, role: "standard"},
+        { id: 2, email: "321@test.com", nickname: "Testing", role: "owner"},
+      ],
+    })
+    .mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({ email: userEmail}),
+    })
+    .mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({ name: "Mon Groupe"}),
+    });
+
+    render(
+      <MemoryRouter>
+        <Groupes groupeId={1} />
+      </MemoryRouter>
+    );
+
+    expect(await screen.findByText("321@test.com")).toBeInTheDocument();
+    expect(screen.getByText("Testing")).toBeInTheDocument();
+    expect(screen.queryByText("Inviter un membre")).not.toBeInTheDocument();
+    expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: "Retirer" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Supprimer Groupe" })).not.toBeInTheDocument();
+})
   // Fin du composant Groupe
 });
