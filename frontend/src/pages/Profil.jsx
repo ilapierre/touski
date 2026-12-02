@@ -40,13 +40,31 @@ function Profil() {
   useEffect(() => {
     if (!userId) return;
     async function chargerRestrictions() {
-      const res = await fetch(`${API_URL}/restrictions/${userId}/restrictions`, {
-        headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
-      });
+      const res = await fetch(
+        `${API_URL}/restrictions/${userId}/restrictions`,
+        {
+          headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
+        },
+      );
       if (res.ok) setRestrictions((await res.json()).restrictions);
     }
     chargerRestrictions();
   }, [userId]);
+
+  const [groupes, setGroupes] = useState([]);
+
+  useEffect(() => {
+    async function chargerGroupes() {
+      const res = await fetch(`${API_URL}/groupes/`, {
+        headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
+      });
+      if (!res.ok) return;
+      const data = await res.json();
+      console.log("groupes :", data);
+      setGroupes(Array.isArray(data) ? data : (data.groupes ?? []));
+    }
+    chargerGroupes();
+  }, []);
 
   function ouvrirEdition() {
     setForm({ name: user.name, email: user.email, password: "" });
@@ -180,7 +198,7 @@ function Profil() {
                 <input
                   type="password"
                   value={form.password}
-                  placeholder="Laisser vide pour ne pas changer"
+                  placeholder="Laisser vide pour ne pas changer (mot de passe)"
                   onChange={(e) =>
                     setForm({ ...form, password: e.target.value })
                   }
@@ -247,7 +265,15 @@ function Profil() {
 
       <section className="profil-section">
         <h3>Groupe :</h3>
-        <p className="profil-vide">Aucun groupe pour l'instant.</p>
+        {groupes.length > 0 ? (
+          groupes.map((groupe) => (
+            <Link key={groupe.id} to="/groupes" className="profil-groupe-carte">
+              {groupe.name}
+            </Link>
+          ))
+        ) : (
+          <p className="profil-vide">Aucun groupe pour l'instant.</p>
+        )}
       </section>
 
       <section className="profil-section profil-frigo">

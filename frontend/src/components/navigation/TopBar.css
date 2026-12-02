@@ -1,10 +1,14 @@
 .topbar {
+  position: sticky; /* reste en haut quand on scroll */
+  top: 0;
+  z-index: 100;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: space-between; /* bouton à droite */
   padding: 0 1.5rem;
   height: 3.5rem;
   border-bottom: 1px solid #d8dee4;
+  background: #fff; /* sinon le contenu passe à travers en scrollant */
 }
 
 .topbar h1 {
@@ -17,7 +21,6 @@
   padding: 0.4rem 1rem;
   border: 1px solid #1f2328;
   border-radius: 6px;
-  background: transparent;
   color: inherit;
   font: inherit;
   text-align: center;
@@ -47,7 +50,7 @@
 }
 
 .topbar-menu-btn {
-  display: none;
+  display: flex; /* visible sur tous les écrans */
   flex-direction: column;
   justify-content: space-around;
   width: 2rem;
@@ -65,18 +68,10 @@
   background: #333;
   border-radius: 2px;
 }
+
 .drawer-marque {
   margin-bottom: 1.5rem;
   padding-bottom: 1rem;
   border-bottom: 1px solid #ddd;
   margin-left: 1.5rem;
-}
-
-@media (max-width: 768px) {
-  .topbar-actions {
-    display: none;
-  }
-  .topbar-menu-btn {
-    display: flex;
-  }
 }
