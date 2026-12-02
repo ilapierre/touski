@@ -49,6 +49,42 @@ describe("Composant abonnement", () => {
         expect(screen.getByRole("button", { name: "Acheter"})).toBeInTheDocument();
         expect(screen.getByRole("button", { name: "Annuler"})).toBeInTheDocument();
     });
+    
+    it("fonctionnement du bouton annuler", async () => {
+        const userEmail = "owner@test.com";
+        localStorage.setItem("token", "test-token");
+        localStorage.setItem("activeGroupId", "1");
+
+        fetch
+            .mockResolvedValueOnce({
+                ok: true,
+                json: async () => ({ premium: false}),
+            })
+            .mockResolvedValueOnce({
+                ok: true,
+                json: async () => ({ email: userEmail}),
+            })
+            .mockResolvedValueOnce({
+                ok: true,
+                json: async () => [{ id: 1, email: userEmail, role: "owner"}],
+            });
+
+        render(
+            <MemoryRouter>
+                <Abonnement />
+            </MemoryRouter>
+        );
+
+        const btnPlan = await screen.findByText("Acheter maintenant");
+        fireEvent.click(btnPlan);
+
+        expect(screen.getByText("Achat")).toBeInTheDocument();
+
+        const btnAnnuler = screen.getByRole("button", { name: "Annuler"});
+        fireEvent.click(btnAnnuler);
+
+        expect(screen.queryByText("Achat")).not.toBeInTheDocument();
+    });
 
     // Affichage de la page d'abonnement en tant que non connecté, propriétaire et membre
 
