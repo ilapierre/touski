@@ -41,8 +41,11 @@ describe("Composant abonnement", () => {
 
         expect(screen.getByText("Achat")).toBeInTheDocument();
         expect(screen.getByLabelText("Numéro de carte *")).toBeInTheDocument();
+        expect(screen.getByPlaceholderText("1111 2222 3333 4444")).toBeInTheDocument();
         expect(screen.getByLabelText("Expiration *")).toBeInTheDocument();
+        expect(screen.getByPlaceholderText("MM/AA")).toBeInTheDocument();
         expect(screen.getByLabelText("CVV *")).toBeInTheDocument();
+        expect(screen.getByPlaceholderText("123")).toBeInTheDocument();
         expect(screen.getByRole("button", { name: "Acheter"})).toBeInTheDocument();
         expect(screen.getByRole("button", { name: "Annuler"})).toBeInTheDocument();
     });
