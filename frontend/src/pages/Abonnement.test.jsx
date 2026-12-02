@@ -5,6 +5,12 @@ import "@testing-library/jest-dom";
 import { MemoryRouter } from "react-router";
 
 describe("Composant abonnement", () => {
+    beforeEach(() => {
+        vi.clearAllMocks();
+        localStorage.clear();
+        globalThis.fetch = vi.fn();
+    });
+
     // La page d'abonnement lorsque la personne n'est pas connecter.
     it("affiche la page d'abonnement et les deux plans", () => {
         render(
@@ -18,5 +24,36 @@ describe("Composant abonnement", () => {
         expect(screen.getByText("IA par Groupe")).toBeInTheDocument();
         expect(screen.getByText("Connectez-vous ou inscrivez-vous pour abonner votre groupe.")).toBeInTheDocument();
     });
+
+    it("affiche la page d'abonnement en tant propriétaire", async () => {
+        const userEmail = "owner@test.com";
+        localStorage.setItem("token", "test-token");
+        localStorage.setItem("activeGroupId", "1");
+
+        fetch
+            .mockResolvedValueOnce({
+                ok: true,
+                json: async () => ({ premium: false }),
+            })
+            .mockResolvedValueOnce({
+                ok: true,
+                json: async () => ({ email: userEmail}),
+            })
+            .mockResolvedValueOnce({
+                ok: true,
+                json: async () => [{ id: 1, email: userEmail, role: "owner"}],
+            });
+
+            render(
+                <MemoryRouter>
+                    <Abonnement />
+                </MemoryRouter>
+            )
+
+            expect(await screen.findByText("Abonnement")).toBeInTheDocument();
+            expect(screen.getByText("Gratuit")).toBeInTheDocument();
+            expect(screen.getByText("IA par Groupe")).toBeInTheDocument();
+            expect(screen.getByText("Acheter maintenant")).toBeInTheDocument();
+    })
 
 })
