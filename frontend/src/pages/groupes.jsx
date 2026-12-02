@@ -441,7 +441,6 @@ export default function Groupes({ groupeId = 1 }) {
         </tbody>
       </table>
 
-      {/* {peutGererLesRoles && ( */}
       {peutGererMembres && (
         <div className="g-admin-actions">
           {!showAdd ? (
