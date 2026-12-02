@@ -333,8 +333,63 @@ it("affiche seulement la liste des membres", async () => {
     expect(screen.getByText("Testing")).toBeInTheDocument();
     expect(screen.queryByText("Inviter un membre")).not.toBeInTheDocument();
     expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
-      expect(screen.queryByRole("button", { name: "Retirer" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Retirer" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Supprimer Groupe" })).not.toBeInTheDocument();
 })
+
+// Transfer le rôle Owner à un autre
+it("met à jour le nouveau propriétaire et mettre l'ancien propriétaire en standard", async () => {
+  const userEmail = "123@test.com";
+  localStorage.setItem("token", "test-token");
+  localStorage.setItem("activeGroupId", "1");
+
+  fetch
+    .mockResolvedValueOnce({
+      ok: true,
+      json: async () => [
+        { id: 1, email: userEmail, nickname: null, role: "owner" },
+        { id: 2, email: "321@test.com", nickname: "Testing", role: "standard" },
+      ],
+    })
+    .mockResolvedValueOnce({ 
+      ok: true, 
+      json: async () => ({ email: userEmail }) 
+    })
+    .mockResolvedValueOnce({
+      ok: true, 
+      json: async () => ({ name: "Mon Groupe" }) 
+    })
+    // Mettre le membre en owner
+    .mockResolvedValueOnce({ 
+      ok: true, 
+      json: async () => ({}) 
+    })
+    // Mettre l'ancien owner en standard
+    .mockResolvedValueOnce({ 
+      ok: true, 
+      json: async () => ({}) 
+    })
+    .mockResolvedValueOnce({
+      ok: true,
+      json: async () => [
+        { id: 1, email: userEmail, nickname: null, role: "standard" },
+        { id: 2, email: "321@test.com", nickname: "Testing", role: "owner" },
+      ],
+    });
+
+  render(
+    <MemoryRouter>
+      <Groupes groupeId={1} />
+    </MemoryRouter>
+  );
+
+  expect(await screen.findByText("321@test.com")).toBeInTheDocument();
+
+  fireEvent.change(screen.getByRole("combobox"), { target: { value: "owner" } });
+
+  expect(await screen.findByText("standard")).toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "Supprimer Groupe" })).not.toBeInTheDocument();
+  expect(screen.queryByText("Inviter un membre")).not.toBeInTheDocument();
+});
   // Fin du composant Groupe
 });
