@@ -86,6 +86,38 @@ describe("Composant abonnement", () => {
         expect(screen.queryByText("Achat")).not.toBeInTheDocument();
     });
 
+    it("", async () => {
+        const userEmail = "owner@test.com";
+        localStorage.setItem("token", "test-token");
+        localStorage.setItem("activeGroupId", "1");
+
+        const endsAt = new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString();
+        
+        fetch
+            .mockResolvedValueOnce({
+                ok: true,
+                json: async () => ({ premium : true, ends_at: endsAt})
+            })
+            .mockResolvedValueOnce({
+                ok: true,
+                json: async () => ({ email: userEmail}),
+            })
+            .mockResolvedValueOnce({
+                ok: true,
+                json: async () => [{ id: 1, email: userEmail, role: "owner" }],
+            });
+
+        render(
+            <MemoryRouter>
+                <Abonnement />
+            </MemoryRouter>
+        );
+
+        expect(await screen.findByText("Plan Actif")).toBeInTheDocument();
+        expect(screen.getByText(/Expire le :/)).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: "Annuler l'abonnement"})).toBeInTheDocument();
+    });
+
     // Affichage de la page d'abonnement en tant que non connecté, propriétaire et membre
 
     // La page d'abonnement lorsque la personne n'est pas connecter.
