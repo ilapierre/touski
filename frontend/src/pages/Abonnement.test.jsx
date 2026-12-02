@@ -11,6 +11,8 @@ describe("Composant abonnement", () => {
         globalThis.fetch = vi.fn();
     });
 
+    // Affichage de la page d'abonnement en tant que non connecté, propriétaire et membre
+
     // La page d'abonnement lorsque la personne n'est pas connecter.
     it("affiche la page d'abonnement et les deux plans", () => {
         render(
