@@ -1,17 +1,18 @@
 from typing import Annotated
 
 from alembic.util import status
-from fastapi import HTTPException, Request, APIRouter, Depends, Query
+from fastapi import HTTPException, Request, APIRouter, Depends, Query, UploadFile, File
 from sqlalchemy.orm import Session
 from sqlalchemy.orm import selectinload
 from touski.db.database import get_session_dependency
-from touski.models.users import User
 from touski.core.dependencies import get_current_user
 from touski.models import Food
 from touski.restrictions import Restriction
 from touski.services.restriction_service import blocked_food_ids
 from touski.services.static_service import with_image_url
 from pydantic import BaseModel
+from touski.services.static_service import store_image_bytes
+from touski.services.static_service import store_image_bytes
 
 router = APIRouter(prefix="/foods", tags=["foods"])
 
@@ -22,15 +23,12 @@ Offset = Annotated[int, Query(ge=0, description="Nombre d'aliments à sauter")]
 #Modèles Pydantic pour la validation des données
 class AddFood(BaseModel): 
     name: str
-    image_url: str | None = None
+    image_url: UploadFile = File(None) 
     calories: int | None = None
     fat: int | None = None
     proteines: int | None = None
     carbohydrates: int | None = None
     
-def check_user(user_id: int, current_user: User):
-    if user_id != current_user.id:
-        raise HTTPException(status_code=403, detail="Accès refusé")
 
 def food_out(food: Food, base_url: str) -> dict:
     allergens = sorted(r.restriction for r in food.restrictions)
@@ -97,7 +95,7 @@ def create_food(
     raise HTTPException(
         status_code=403,
         detail="Vous n'avez pas la permission de créer un aliment."
-        )
+        ) 
  try:
   new_food = AddFood(
     name = data.name,
