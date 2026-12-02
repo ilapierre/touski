@@ -11,6 +11,42 @@ describe("Composant abonnement", () => {
         globalThis.fetch = vi.fn();
     });
 
+    it("affiche du formulaire d'achat", async () => {
+        const userEmail = "owner@test.com";
+        localStorage.setItem("token", "test-token");
+        localStorage.setItem("activeGroupId", "1");
+
+        fetch
+            .mockResolvedValueOnce({
+                ok: true,
+                json: async () => ({ premium : false})
+            })
+            .mockResolvedValueOnce({
+                ok: true,
+                json: async () => ({ email: userEmail})
+            })
+            .mockResolvedValueOnce({
+                ok: true,
+                json: async () => [{ id: 1, email: userEmail, role: "owner"}],
+            });
+
+        render(
+            <MemoryRouter>
+                <Abonnement />
+            </MemoryRouter>
+        );
+
+        const bouton = await screen.findByText("Acheter maintenant");
+        fireEvent.click(bouton);
+
+        expect(screen.getByText("Achat")).toBeInTheDocument();
+        expect(screen.getByLabelText("Numéro de carte *")).toBeInTheDocument();
+        expect(screen.getByLabelText("Expiration *")).toBeInTheDocument();
+        expect(screen.getByLabelText("CVV *")).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: "Acheter"})).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: "Annuler"})).toBeInTheDocument();
+    });
+
     // Affichage de la page d'abonnement en tant que non connecté, propriétaire et membre
 
     // La page d'abonnement lorsque la personne n'est pas connecter.
