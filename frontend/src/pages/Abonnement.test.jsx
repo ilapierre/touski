@@ -57,5 +57,40 @@ describe("Composant abonnement", () => {
             expect(screen.getByText("Acheter maintenant")).toBeInTheDocument();
     })
 
+    // La page d'abonnement lors que la personne est membre
+    it("afficher la page d'abonnement en tant membre", async () => {
+        const userEmail = "membre@test.com";
+        localStorage.setItem("token", "test-token");
+        localStorage.setItem("activeGroupId", "1");
+
+        fetch
+            .mockResolvedValueOnce({
+                ok: true,
+                json: async () => ({ premium : false })
+            })
+            .mockResolvedValueOnce({
+                ok: true,
+                json: async () => ({ email: userEmail})
+            })
+            .mockResolvedValueOnce({
+                ok: true,
+                json: async () => [
+                    { id: 1, email: userEmail, role: "standard"},
+                    { id: 2, email : "owner@test.com", role: "owner"}
+                ],
+            })
+
+            render(
+                <MemoryRouter>
+                    <Abonnement />
+                </MemoryRouter>
+            );
+
+            expect(await screen.findByText("Abonnement")).toBeInTheDocument();
+            expect(screen.getByText("Gratuit")).toBeInTheDocument();
+            expect(screen.getByText("IA par Groupe")).toBeInTheDocument();
+            expect(screen.getByText("Réservé au propriétaire du groupe")).toBeInTheDocument();
+    });
+
     // Fin du composant abonnement
 })
