@@ -81,8 +81,8 @@ describe("Composant groupes", () => {
 
     expect(await screen.findByText("Membres")).toBeInTheDocument();
     expect(await screen.findByText("Profile")).toBeInTheDocument();
-    expect(await screen.findByText("Supprimer Groupe")).toBeInTheDocument();
-    expect(await screen.findByText("Inviter un membre")).toBeInTheDocument();
+    expect(screen.getByRole("button", {name: "Supprimer Groupe"})).toBeInTheDocument();
+    expect(screen.getByRole("button", {name: "Inviter un membre"})).toBeInTheDocument();
   });
 
   // Bouton inviter un membre
