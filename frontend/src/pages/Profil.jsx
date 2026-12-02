@@ -40,9 +40,12 @@ function Profil() {
   useEffect(() => {
     if (!userId) return;
     async function chargerRestrictions() {
-      const res = await fetch(`${API_URL}/restrictions/${userId}/restrictions`, {
-        headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
-      });
+      const res = await fetch(
+        `${API_URL}/restrictions/${userId}/restrictions`,
+        {
+          headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
+        },
+      );
       if (res.ok) setRestrictions((await res.json()).restrictions);
     }
     chargerRestrictions();
@@ -247,7 +250,23 @@ function Profil() {
 
       <section className="profil-section">
         <h3>Groupe :</h3>
-        <p className="profil-vide">Aucun groupe pour l'instant.</p>
+        {user.groupe ? (
+          <Link
+            to={`/groupe/${user.groupe.id}`}
+            className="profil-groupe-carte"
+          >
+            {user.groupe.nom}
+          </Link>
+        ) : (
+          <p className="profil-vide">Aucun groupe pour l'instant.</p>
+        )}
+        <button
+          type="button"
+          className="profil-restrictions-btn"
+          onClick={() => navigate("/groupe")}
+        >
+          <span aria-hidden="true">✎</span> Ajouter
+        </button>
       </section>
 
       <section className="profil-section profil-frigo">
