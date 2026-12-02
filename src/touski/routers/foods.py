@@ -63,7 +63,34 @@ def update_food(food_id: int):
 
 # DELETE Suppression d'un aliment
 @router.delete("/{food_id}")
-def delete_food(food_id: int):
-    return {
+def delete_food(
+    food_id: int,
+    db: Session = Depends(get_session_dependency),
+    current_user: dict = Depends(get_current_user),
+    ):
+ if "update_food" not in current_user.get("permissions", []):
+       raise HTTPException(
+           status_code=403,
+           detail="Vous n'avez pas la permission de modifier un aliment."
+           )    
+try:
+    food_to_delete = db.query(Food).filter(Food.id == food_id).first()
+    if not food_to_delete:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Aliment avec l'ID {food_id} non trouvé."
+)
+db.delete(food_to_delete)
+db.commit()
+return {
         "message": f"Aliment supprimé avec succès !"
-    }
+ }
+
+except HTTPException:
+raise
+except Exception as e:
+db.rollback()
+raise HTTPException(
+     status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+     detail=f"Erreur lors de la suppression de l'aliment : {str(e)}"
+)
