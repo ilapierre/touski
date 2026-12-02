@@ -33,7 +33,7 @@ export default function Groupes({ groupeId = 1 }) {
   const [groupeNomAct, setGroupeNomAct] = useState("");
 
   const isOwner = ["owner", "propriétaire"].includes(currentUserRole);
-  const isPrivileged =["privileged", "privilégié"].includes(currentUserRole);
+  const isPrivileged = ["privileged", "privilégié"].includes(currentUserRole);
 
   const peutGererMembres = isOwner || isPrivileged;
   const peutGererRolesGroupe = isOwner;
@@ -138,6 +138,28 @@ export default function Groupes({ groupeId = 1 }) {
       );
 
       if (!response.ok) throw new Error("Échec de la mise à jour du rôle.");
+
+      if (newRole === "owner") {
+        const oldOwner = membres.find(
+          (m) =>
+            m.id !== userId &&
+            ["owner", "propriétaire"].includes(getRoleString(m.role)),
+        );
+
+        if (oldOwner) {
+          await fetch(`/api/groupes/${groupeIdAct}/membres/${oldOwner.id}`, {
+            method: "PUT",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${token}`,
+            },
+            body: JSON.stringify({ role: "standard" }),
+          });
+        }
+
+        await refreshMembres();
+        return;
+      }
 
       setMembres((prevMembres) =>
         prevMembres.map((membre) =>
@@ -395,15 +417,19 @@ export default function Groupes({ groupeId = 1 }) {
                   </td>
                   {peutGererMembres && (
                     <td>
-                      {!isCurrentUserOwner ? !["owner", "propriétaire"].includes(getRoleString(membre.role)) ? (
-                        <button
-                          className="g-btn g-btn-dlt"
-                          onClick={() => handleRemoveMember(membre.id)}
-                        >
-                          Retirer
-                        </button>
-                      ) : (
-                        <span className="g-owner">-</span>
+                      {!isCurrentUserOwner ? (
+                        !["owner", "propriétaire"].includes(
+                          getRoleString(membre.role),
+                        ) ? (
+                          <button
+                            className="g-btn g-btn-dlt"
+                            onClick={() => handleRemoveMember(membre.id)}
+                          >
+                            Retirer
+                          </button>
+                        ) : (
+                          <span className="g-owner">-</span>
+                        )
                       ) : (
                         <span className="g-owner">-</span>
                       )}
@@ -415,7 +441,6 @@ export default function Groupes({ groupeId = 1 }) {
         </tbody>
       </table>
 
-      {/* {peutGererLesRoles && ( */}
       {peutGererMembres && (
         <div className="g-admin-actions">
           {!showAdd ? (
@@ -477,10 +502,18 @@ export default function Groupes({ groupeId = 1 }) {
         <div className="supprime-container">
           <p>Êtes-vous sûre de vouloir supprimer le groupe {groupeNomAct} ?</p>
           <div>
-            <button onClick={handleDeleteGroupe} className="g-btn g-btn-confirm">
+            <button
+              onClick={handleDeleteGroupe}
+              className="g-btn g-btn-confirm"
+            >
               Supprimer
             </button>
-            <button onClick={() => setShowDeleteConfirm(false)} className="g-btn g-btn-ann">Annuler</button>
+            <button
+              onClick={() => setShowDeleteConfirm(false)}
+              className="g-btn g-btn-ann"
+            >
+              Annuler
+            </button>
           </div>
         </div>
       )}
