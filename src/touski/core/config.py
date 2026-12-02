@@ -17,7 +17,9 @@ if not env_file:
 ENVIRONMENT = get_key(env_file, "ENVIRONMENT")
 DATABASE_URL = get_key(env_file, "DATABASE_URL")
 SECRET_KEY = get_key(env_file, "SECRET_KEY")
+
 GEMINI_API_KEY = get_key(env_file, "GEMINI_API_KEY")
+GEMINI_MODEL = get_key(env_file, "GEMINI_MODEL")
 
 if [var for var in [ENVIRONMENT, DATABASE_URL, SECRET_KEY, GEMINI_API_KEY] if var is None]:
     # TODO: Remplacer par un Logger
