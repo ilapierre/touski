@@ -25,6 +25,7 @@ describe("Composant abonnement", () => {
         expect(screen.getByText("Connectez-vous ou inscrivez-vous pour abonner votre groupe.")).toBeInTheDocument();
     });
 
+    // La page d'abonnement lors que la personne est propriétaire
     it("affiche la page d'abonnement en tant propriétaire", async () => {
         const userEmail = "owner@test.com";
         localStorage.setItem("token", "test-token");
@@ -56,4 +57,5 @@ describe("Composant abonnement", () => {
             expect(screen.getByText("Acheter maintenant")).toBeInTheDocument();
     })
 
+    // Fin du composant abonnement
 })
