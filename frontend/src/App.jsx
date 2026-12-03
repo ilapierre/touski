@@ -7,6 +7,7 @@ import Recipes from "./pages/Recipes";
 import Connexion from "./pages/Connexion";
 import Inscription from "./pages/Inscription";
 import Groupes from "./pages/groupes";
+import FoodForm from "./pages/FoodForm";
 import Abonnement from "./pages/Abonnement";
 import Frigo from "./pages/Frigo";
 
@@ -46,6 +47,7 @@ function App() {
         />
         <Route path="/groupes" element={<Groupes />} />
         <Route path="/abonnement" element={<Abonnement />} />
+        <Route path="/addFood" element={<FoodForm />} />
       </Routes>
     </>
   );

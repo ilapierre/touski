@@ -1,12 +1,18 @@
 from typing import Annotated
 
-from fastapi import HTTPException, Request, APIRouter, Depends, Query
+from alembic.util import status
+from fastapi import HTTPException, Request, APIRouter, Depends, Query, UploadFile, File
+from sqlalchemy.orm import Session
 from sqlalchemy.orm import selectinload
 from touski.db.database import get_session_dependency
+from touski.core.dependencies import get_current_user
 from touski.models import Food
 from touski.restrictions import Restriction
 from touski.services.restriction_service import blocked_food_ids
 from touski.services.static_service import with_image_url
+from pydantic import BaseModel
+from touski.services.static_service import store_image_bytes
+from touski.services.static_service import store_image_bytes
 
 router = APIRouter(prefix="/foods", tags=["foods"])
 
@@ -14,6 +20,15 @@ router = APIRouter(prefix="/foods", tags=["foods"])
 Limit = Annotated[int, Query(ge=1, le=100, description="Nombre max d'aliments")]
 Offset = Annotated[int, Query(ge=0, description="Nombre d'aliments à sauter")]
 
+#Modèles Pydantic pour la validation des données
+class AddFood(BaseModel): 
+    name: str
+    image_url: UploadFile = File(None) 
+    calories: int | None = None
+    fat: int | None = None
+    proteines: int | None = None
+    carbohydrates: int | None = None
+    
 
 def food_out(food: Food, base_url: str) -> dict:
     allergens = sorted(r.restriction for r in food.restrictions)
@@ -69,20 +84,83 @@ def get_food(food_id: int, request: Request, session=Depends(get_session_depende
 
 # TODO: ------ Les endpoints suivants nécessitent l'authentification ------
 
-
 # POST Créer un aliment (ajout manuel)
-@router.post("/", status_code=201)
-def create_food():
-    return {}
+@router.post("/addFood", status_code=201)
+def create_food(
+    data: AddFood, 
+    db: Session = Depends(get_session_dependency), 
+    current_user: dict = Depends(get_current_user),
+ ):
+ if "create_food" not in current_user.get("permissions", []):
+    raise HTTPException(
+        status_code=403,
+        detail="Vous n'avez pas la permission de créer un aliment."
+        ) 
+ try:
+  new_food = AddFood(
+    name = data.name,
+    image_url = data.image_url,
+    calories = data.calories,
+    fat = data.fat,
+    proteines = data.proteines,
+    carbohydrates = data.carbohydrates,
+)
+  db.add(new_food)
+  db.commit()
+  db.refresh(new_food)
+  return {
+         "message": "Aliment créé avec succès !",
+         "data": new_food
+    }
+ except Exception as e:
+     db.rollback()
+     raise HTTPException(
+          status_code=status.HTTP_400_BAD_REQUEST,
+         detail=f"Erreur lors de la création de l'aliment : {str(e)}"
+      )
 
 
 # PUT Modification d'un aliment
 @router.put("/{food_id}")
-def update_food(food_id: int):
-    return {}
-
-
+def update_food(
+    food_id: int, 
+    data : AddFood,
+    db: Session = Depends(get_session_dependency),
+    current_user: dict = Depends(get_current_user),
+):
+ if "update_food" not in current_user.get("permissions", []):
+       raise HTTPException(
+           status_code=403,
+           detail="Vous n'avez pas la permission de modifier un aliment."
+           ) 
+ try:
+     db_food = db.query(Food).filter(Food.id == food_id).first()
+     if not db_food:
+         raise HTTPException(
+             status_code=status.HTTP_404_NOT_FOUND,
+              detail=f"Aliment avec l'ID {food_id} non trouvé."
+            )
+     update_food = data.dict(exclude_unset=True)
+     for key, value in update_food.items():
+          setattr(db_food, key, value)   
+              
+     db.commit()
+     db.refresh(db_food)
+     
+     return {
+        "message": f"Aliment {food_id} mis à jour avec succès !",
+        "data": db_food
+    }
+ except HTTPException:
+    raise
+ except Exception as e:
+    db.rollback()
+    raise HTTPException(
+     status_code=status.HTTP_400_BAD_REQUEST,
+      detail=f"Erreur lors de la modification de l'aliment : {str(e)}"
+    )
+    
 # DELETE Suppression d'un aliment
 @router.delete("/{food_id}")
 def delete_food(food_id: int):
-    return {}
+ return {}
