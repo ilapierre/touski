@@ -4,7 +4,9 @@ from pydantic import BaseModel, Field
 
 from touski.db.database import get_session_dependency
 from touski.models import GroupeRecipe, GroupUser, Recipe
+from touski.restrictions import LABELS
 from touski.routers.abonnements import require_subscriber
+from touski.services.restriction_service import user_restrictions
 from touski.services.ai_service import (
     OffTopicError,
     RecipeGenerationError,
@@ -91,9 +93,14 @@ class GenAIRecipe(BaseModel):
 
 # POST Génère une recette par l'IA sans l'enregistrer (abonnés seulement)
 @router.post("/genai")
-def generate_recipe_ai(body: GenAIRequest, user=Depends(require_subscriber)):
+def generate_recipe_ai(
+    body: GenAIRequest,
+    session=Depends(get_session_dependency),
+    user=Depends(require_subscriber),
+):
+    restrictions = [LABELS[r]["en"] for r in user_restrictions(session, user.id)]
     try:
-        recipe = generate_recipe(body.request)
+        recipe = generate_recipe(body.request, restrictions=restrictions)
     except OffTopicError:
         raise HTTPException(422, "Je ne peux répondre qu'aux questions de cuisine.")
     except RecipeGenerationError:
