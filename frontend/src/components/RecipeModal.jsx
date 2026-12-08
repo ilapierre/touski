@@ -8,7 +8,7 @@ const toParagraphs = (text) =>
     .map((line) => line.trim())
     .filter(Boolean)
 
-function RecipeModal({ recipe, onClose }) {
+function RecipeModal({ recipe, onClose, action }) {
   const dialogRef = useRef(null)
   const [failed, setFailed] = useState(false)
   const ingredients = recipe.ingredients ?? []
@@ -48,6 +48,7 @@ function RecipeModal({ recipe, onClose }) {
         <div className="modal-header">
           <h2 id="recipe-modal-title">{recipe.name}</h2>
           {recipe.is_ai && <span className="ai-badge">IA</span>}
+          {action}
         </div>
 
         <dl className="modal-details">
@@ -55,8 +56,18 @@ function RecipeModal({ recipe, onClose }) {
             <dt>Source</dt>
             <dd>
               {/^https?:\/\//.test(recipe.source) ? (
-                <a href={recipe.source} target="_blank" rel="noreferrer">
+                <a href={recipe.source} target="_blank" rel="noreferrer" className="external-link">
                   {recipe.source.replace(/^https?:\/\/(www\.)?/, '')}
+                  <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
+                    <path
+                      d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
                 </a>
               ) : (
                 recipe.source || '—'

@@ -95,6 +95,30 @@ function Recipes() {
     })
   }
 
+  const saveButton = (recipe) => {
+    if (!token) return null
+    const isSaved = groupRecipes.has(recipe.id)
+    return (
+      <button
+        type="button"
+        className={`group-recipe-btn${isSaved ? ' active' : ''}`}
+        onClick={() => toggleGroupRecipe(recipe)}
+        aria-pressed={isSaved}
+        aria-label={isSaved ? 'Retirer des favoris' : 'Ajouter aux favoris'}
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            d="M12 20.5s-7-4.3-9-8.8C1.7 8.6 3.4 5.5 6.4 5.5c1.9 0 3 .9 3.6 2h4c.6-1.1 1.7-2 3.6-2 3 0 4.7 3.1 3.4 6.2-2 4.5-9 8.8-9 8.8z"
+            fill={isSaved ? 'currentColor' : 'none'}
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinejoin="round"
+          />
+        </svg>
+      </button>
+    )
+  }
+
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE))
 
   const pagination = (
@@ -148,36 +172,21 @@ function Recipes() {
         </p>
       )}
       <ul className="recipes-grid">
-        {recipes.map((r) => {
-          const isSaved = groupRecipes.has(r.id)
-          return (
-            <li key={r.id}>
-              <RecipeCard recipe={r} onSelect={setSelected} />
-              {token && (
-                <button
-                  type="button"
-                  className={`group-recipe-btn${isSaved ? ' active' : ''}`}
-                  onClick={() => toggleGroupRecipe(r)}
-                  aria-pressed={isSaved}
-                  aria-label={isSaved ? 'Retirer des favoris' : 'Ajouter aux favoris'}
-                >
-                  <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-                    <path
-                      d="M12 20.5s-7-4.3-9-8.8C1.7 8.6 3.4 5.5 6.4 5.5c1.9 0 3 .9 3.6 2h4c.6-1.1 1.7-2 3.6-2 3 0 4.7 3.1 3.4 6.2-2 4.5-9 8.8-9 8.8z"
-                      fill={isSaved ? 'currentColor' : 'none'}
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
-                </button>
-              )}
-            </li>
-          )
-        })}
+        {recipes.map((r) => (
+          <li key={r.id}>
+            <RecipeCard recipe={r} onSelect={setSelected} />
+            {saveButton(r)}
+          </li>
+        ))}
       </ul>
       {pagination}
-      {selected && <RecipeModal recipe={selected} onClose={() => setSelected(null)} />}
+      {selected && (
+        <RecipeModal
+          recipe={selected}
+          onClose={() => setSelected(null)}
+          action={saveButton(selected)}
+        />
+      )}
     </main>
   )
 }

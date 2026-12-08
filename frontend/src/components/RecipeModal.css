@@ -160,3 +160,13 @@
 .modal-instructions li::marker {
   color: #0969da;
 }
+
+.modal-header .group-recipe-btn {
+  font-size: 1.1rem;
+}
+
+.modal-details a.external-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
