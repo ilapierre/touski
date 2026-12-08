@@ -14,7 +14,7 @@ engine = create_engine(
     connect_args={"check_same_thread": False},
     poolclass=StaticPool,
 )
-TestingSession = sessionmaker(bind=engine)
+TestingSession = sessionmaker(bind=engine, expire_on_commit=False)
 
 
 @pytest.fixture
@@ -56,3 +56,9 @@ def test_list_groupes(client, groupe):
     res = client.get("/groupes/")
     assert res.status_code == 200, res.text
     assert {"id": groupe.id, "name": groupe.name} in res.json()
+    
+# GET : groupe id
+def test_groupes_exist(client, groupe):
+    res = client.get(f"/groupes/{groupe.id}")
+    assert res.status_code == 200, res.text
+    assert res.json() == {"id": groupe.id, "name": groupe.name}
