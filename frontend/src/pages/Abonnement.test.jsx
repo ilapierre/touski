@@ -279,6 +279,7 @@ describe("Composant abonnement", () => {
         fireEvent.click(screen.getByRole("button", { name: "Acheter" }));
 
         expect(await screen.findByText("Plan Actif")).toBeInTheDocument();
+        expect(screen.queryByText("Cette carte est expirée.")).not.toBeInTheDocument();
     });
 
     it("valide du CVV", async () => {
