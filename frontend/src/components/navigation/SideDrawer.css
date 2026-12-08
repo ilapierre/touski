@@ -2,14 +2,14 @@
   position: fixed;
   top: 0;
   right: 0;
-  z-index: 100;
+  z-index: 300;
   height: 100vh;
   width: 70%;
   max-width: 250px;
   background: white;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.26);
   padding: 2rem 1rem;
-  animation: slide-in 0.25s;
+  animation: sortir-du-mur 0.25s ease-out;
 }
 
 .side-drawer nav {
@@ -18,9 +18,9 @@
   gap: 1rem;
 }
 
-@keyframes slide-in {
+@keyframes sortir-du-mur {
   from {
-    transform: translateX(-100%);
+    transform: translateX(100%); /* caché derrière le bord droit */
   }
   to {
     transform: translateX(0);

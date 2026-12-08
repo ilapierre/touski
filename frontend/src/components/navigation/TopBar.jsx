@@ -80,9 +80,6 @@ function TopBar() {
           <img src="/touski-logo.png" alt="" className="logo" />
           <h1>Touski</h1>
         </Link>
-
-        <nav className="topbar-actions">{liens}</nav>
-
         <button
           className="topbar-menu-btn"
           onClick={() => setDrawerOuvert(true)}
