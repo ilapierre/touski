@@ -1,0 +1,58 @@
+import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy import create_engine
+from sqlalchemy.orm import sessionmaker
+from sqlalchemy.pool import StaticPool
+
+from touski.core.dependencies import get_current_user
+from touski.db.database import Base, get_session_dependency as get_db
+from touski.main import app
+from touski.models.groups_users import Group, GroupUser, User, UserRole
+
+engine = create_engine(
+    "sqlite:///:memory:",
+    connect_args={"check_same_thread": False},
+    poolclass=StaticPool,
+)
+TestingSession = sessionmaker(bind=engine)
+
+
+@pytest.fixture
+def client():
+    Base.metadata.create_all(bind=engine)
+    db = TestingSession()
+
+    user = User(name="Owner", email="owner@test.com", hashed_password="pw")
+    db.add(user)
+    db.commit()
+
+    app.dependency_overrides[get_db] = lambda: db
+    app.dependency_overrides[get_current_user] = lambda: user
+
+    with TestClient(app) as c:
+        yield c
+
+    app.dependency_overrides.clear()
+    db.close()
+    Base.metadata.drop_all(bind=engine)
+
+
+@pytest.fixture
+def groupe(client):
+    db = TestingSession()
+    owner = db.query(User).filter_by(email="owner@test.com").first()
+
+    group = Group(name="Groupe Test")
+    db.add(group)
+    db.commit()
+
+    db.add(GroupUser(group_id=group.id, user_id=owner.id, role=UserRole.OWNER, nickname="Owner"))
+    db.commit()
+    db.close()
+    return group
+
+# GET : liste de groupes
+def test_list_groupes(client, groupe):
+    res = client.get("/groupes/")
+    assert res.status_code == 200, res.text
+    assert {"id": groupe.id, "name": groupe.name} in res.json()
