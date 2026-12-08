@@ -68,3 +68,9 @@ def test_create_groupe(client):
     res = client.post("/groupes", json={"name": "Nouveau Groupe"})
     assert res.status_code == 201, res.text
     assert res.json()["name"] == "Nouveau Groupe"
+
+# PUT : modifier groupe
+def test_update_groupe(client, groupe):
+    res = client.put(f"/groupes/{groupe.id}")
+    assert res.status_code == 200, res.text
+    assert res.json() == {"message": f"Groupe {groupe.id} mis à jour avec succès"}
