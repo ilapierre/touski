@@ -86,7 +86,7 @@ describe("Composant abonnement", () => {
         expect(screen.queryByText("Achat")).not.toBeInTheDocument();
     });
 
-    it("", async () => {
+    it("valide bouton d'achat et l'apparition des éléments", async () => {
         const userEmail = "owner@test.com";
         localStorage.setItem("token", "test-token");
         localStorage.setItem("activeGroupId", "1");
@@ -325,6 +325,41 @@ describe("Composant abonnement", () => {
 
         expect(await screen.findByText("Plan Actif")).toBeInTheDocument();
         expect(screen.queryByText("Erreur de code de sécurité")).not.toBeInTheDocument();
+    });
+
+    // Bouton d'annuler d'abonnement
+    it("valide d'annulation de l'abonnement", async () => {
+        const userEmail = "owner@test.com";
+        localStorage.setItem("token", "test-token");
+        localStorage.setItem("activeGroupId", "1");
+
+        fetch
+            .mockResolvedValueOnce({ 
+                ok: true, 
+                json: async () => ({ premium: true }) 
+            })
+            .mockResolvedValueOnce({ 
+                ok: true, 
+                json: async () => ({ email: userEmail }) 
+            })
+            .mockResolvedValueOnce({ 
+                ok: true, 
+                json: async () => [{ id: 1, email: userEmail, role: "owner" }] 
+            })
+            .mockResolvedValueOnce({ 
+                ok: true, 
+                json: async () => ({}) 
+            });
+
+        render(
+            <MemoryRouter>
+                <Abonnement />
+            </MemoryRouter>);
+
+        fireEvent.click(await screen.findByRole("button", { name: "Annuler l'abonnement" }));
+        fireEvent.click(screen.getByRole("button", { name: "Oui, annuler" }));
+
+        expect(await screen.findByText("Acheter maintenant")).toBeInTheDocument();
     });
 
     // Fin du composant abonnement
