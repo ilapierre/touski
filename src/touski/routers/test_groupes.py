@@ -74,3 +74,9 @@ def test_update_groupe(client, groupe):
     res = client.put(f"/groupes/{groupe.id}")
     assert res.status_code == 200, res.text
     assert res.json() == {"message": f"Groupe {groupe.id} mis à jour avec succès"}
+    
+# DELETE : supprime groupe
+def test_supprime_groupe(client, groupe):
+    res = client.delete(f"/groupes/{groupe.id}")
+    assert res.status_code == 200, res.test
+    assert res.json() == {"message": f"Groupe {groupe.id} supprimé avec succès"}
