@@ -201,6 +201,9 @@ describe("Composant abonnement", () => {
         expect(screen.getByText("Réservé au propriétaire du groupe")).toBeInTheDocument();
     });
 
+    // Vérification des détails de la carte de crédit
+
+    // Numéro de carte
     it("valide un numéro de carte", async () => {
         const userEmail = "owner@test.com";
         localStorage.setItem("token", "test-token");
@@ -242,6 +245,7 @@ describe("Composant abonnement", () => {
         expect(screen.queryByText("Entrer un numéro de carte valide.")).not.toBeInTheDocument();
     });
 
+    // Date d'expiration
     it("valide la date d'expiration", async () => {
         const userEmail = "owner@test.com";
         localStorage.setItem("token", "test-token");
@@ -282,6 +286,7 @@ describe("Composant abonnement", () => {
         expect(screen.queryByText("Cette carte est expirée.")).not.toBeInTheDocument();
     });
 
+    // CVV
     it("valide du CVV", async () => {
         const userEmail = "owner@test.com";
         localStorage.setItem("token", "test-token");
