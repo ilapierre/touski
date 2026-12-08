@@ -21,10 +21,10 @@ const FoodForm = () => {
     return {
       nom: "",
       image_url: "",
-      calories: "",
-      gras: "",
-      proteines: "",
-      glucides: "",
+      calories: "0",
+      gras: "0",
+      proteines: "0",
+      glucides: "0",
     };
   });
   const [error, setError] = useState({});
@@ -89,7 +89,7 @@ const FoodForm = () => {
     return Object.keys(errs).length === 0;
   };
 
-
+const donnees = {nom: formData.nom, image_url: formData.image_url, calories: formData.calories, gras: formData.gras, proteines: formData.proteines, glucides: formData.glucides};
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -139,7 +139,7 @@ const FoodForm = () => {
             "Content-Type": "application/json",
             Authorization: `Bearer ${token}`,
           },
-          body: JSON.stringify(formData),
+          body: JSON.stringify(donnees),
         });
         const data = await res.json();
         if (res.ok) {
