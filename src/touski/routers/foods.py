@@ -1,11 +1,13 @@
 from typing import Annotated
+import uuid
 
 from alembic.util import status
 from fastapi import HTTPException, Request, APIRouter, Depends, Query, UploadFile, File
 from sqlalchemy.orm import Session
 from sqlalchemy.orm import selectinload
 from touski.db.database import get_session_dependency
-from touski.core.dependencies import get_current_user
+from touski.routers.auth import get_current_user
+from touski.models.users import User
 from touski.models import Food
 from touski.restrictions import Restriction
 from touski.services.restriction_service import blocked_food_ids
@@ -13,6 +15,8 @@ from touski.services.static_service import with_image_url
 from pydantic import BaseModel
 from touski.services.static_service import store_image_bytes
 from touski.services.static_service import store_image_bytes
+from pathlib import Path
+
 
 router = APIRouter(prefix="/foods", tags=["foods"])
 
@@ -88,8 +92,9 @@ def get_food(food_id: int, request: Request, session=Depends(get_session_depende
 @router.post("/addFood", status_code=201)
 def create_food(
     data: AddFood, 
+    request: Request,
     db: Session = Depends(get_session_dependency), 
-    current_user: dict = Depends(get_current_user),
+    current_user: User = Depends(get_current_user),
  ):
  if "create_food" not in current_user.get("permissions", []):
     raise HTTPException(
@@ -97,10 +102,19 @@ def create_food(
         detail="Vous n'avez pas la permission de créer un aliment."
         ) 
  try:
+  
+  image_url = None
+  if hasattr(data, "photo") and data.photo:
+      unique_filename = f"{uuid.uuid4()}{Path(data.photo.filename).suffix}"
+      image_path = unique_filename
+      
+      with open(image_path, "wb") as buffer:
+          buffer.write(data.photo.file.read())
+          image_url = f"/static/images/{unique_filename}"
   new_food = AddFood(
     name = data.name,
     image_url = data.image_url,
-    calories = data.calories,
+    calories = image_url if image_url else data.image_url,
     fat = data.fat,
     proteines = data.proteines,
     carbohydrates = data.carbohydrates,
@@ -126,7 +140,7 @@ def update_food(
     food_id: int, 
     data : AddFood,
     db: Session = Depends(get_session_dependency),
-    current_user: dict = Depends(get_current_user),
+    current_user: User = Depends(get_current_user),
 ):
  if "update_food" not in current_user.get("permissions", []):
        raise HTTPException(
