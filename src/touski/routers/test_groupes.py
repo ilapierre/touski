@@ -62,3 +62,9 @@ def test_groupes_exist(client, groupe):
     res = client.get(f"/groupes/{groupe.id}")
     assert res.status_code == 200, res.text
     assert res.json() == {"id": groupe.id, "name": groupe.name}
+    
+# POST : créer groupe
+def test_create_groupe(client):
+    res = client.post("/groupes", json={"name": "Nouveau Groupe"})
+    assert res.status_code == 201, res.text
+    assert res.json()["name"] == "Nouveau Groupe"
