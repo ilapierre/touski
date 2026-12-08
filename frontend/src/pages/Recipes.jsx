@@ -74,10 +74,14 @@ function Recipes() {
 
   useEffect(() => {
     if (!token) return
-    fetch('/api/group-recipes/', { headers: { Authorization: `Bearer ${token}` } })
-      .then((res) => (res.ok ? res.json() : []))
-      .then((data) => setGroupRecipes(new Set(data.map((r) => r.id))))
-      .catch(() => {})
+    const load = () =>
+      fetch('/api/group-recipes/', { headers: { Authorization: `Bearer ${token}` } })
+        .then((res) => (res.ok ? res.json() : []))
+        .then((data) => setGroupRecipes(new Set(data.map((r) => r.id))))
+        .catch(() => {})
+    load()
+    window.addEventListener('group-recipes-changed', load)
+    return () => window.removeEventListener('group-recipes-changed', load)
   }, [token])
 
   const toggleGroupRecipe = async ({ id }) => {

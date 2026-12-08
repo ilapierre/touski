@@ -28,6 +28,9 @@ function TopBar() {
       <Link to="/recipes" className="login-button">
         Recettes
       </Link>
+      <Link to="/group-recipes" className="login-button">
+        Favoris
+      </Link>
       <Link to="/frigo" className="login-button">
         Frigo
       </Link>

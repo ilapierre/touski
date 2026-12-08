@@ -1,10 +1,17 @@
 from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
+from pydantic import BaseModel, Field
 
 from touski.db.database import get_session_dependency
-from touski.models import Recipe
+from touski.models import GroupeRecipe, GroupUser, Recipe
+from touski.routers.abonnements import require_subscriber
+from touski.services.ai_service import (
+    OffTopicError,
+    RecipeGenerationError,
+    generate_recipe,
+)
 from touski.services.recipe_service import fetch_mealdb_recipes
-from touski.services.static_service import with_image_url
+from touski.services.static_service import store_image_from_url, with_image_url
 
 router = APIRouter(prefix="/recipes", tags=["recipes"])
 
@@ -71,10 +78,78 @@ def delete_recipe(recipe_id: int):
     return {"message": f"Recette {recipe_id} supprimée avec succès"}
 
 
-# POST Génération d'une recette par l'IA (abonnement requis)
-@router.post("/genai", status_code=201)
-def generate_recipe_ai():
-    return {"message": "Recette générée par l'IA"}
+class GenAIRequest(BaseModel):
+    request: str = Field(min_length=1, max_length=500)
+
+
+class GenAIRecipe(BaseModel):
+    name: str = Field(max_length=255)
+    image_url: str | None = None
+    instructions: str
+    ingredients: list[dict]
+
+
+# POST Génère une recette par l'IA sans l'enregistrer (abonnés seulement)
+@router.post("/genai")
+def generate_recipe_ai(body: GenAIRequest, user=Depends(require_subscriber)):
+    try:
+        recipe = generate_recipe(body.request)
+    except OffTopicError:
+        raise HTTPException(422, "Je ne peux répondre qu'aux questions de cuisine.")
+    except RecipeGenerationError:
+        raise HTTPException(502, "L'IA n'a pas retourné de recette valide.")
+
+    return {
+        "recipe": {
+            "name": recipe.name,
+            "is_ai": True,
+            "source": recipe.source,
+            "image_url": recipe.image_url,
+            "instructions": recipe.instructions,
+            "ingredients": [
+                {
+                    "name": i["name"],
+                    "measure": " ".join(str(v) for v in (i.get("quantity"), i.get("unit")) if v),
+                }
+                for i in recipe.ingredients
+            ],
+        }
+    }
+
+
+# POST Enregistre une recette générée par l'IA et la met en favori
+@router.post("/genai/add", status_code=201)
+def add_recipe_ai(
+    body: GenAIRecipe,
+    request: Request,
+    session=Depends(get_session_dependency),
+    user=Depends(require_subscriber),
+):
+    membership = session.query(GroupUser).filter_by(user_id=user.id).first()
+    if not membership:
+        raise HTTPException(403, "Vous devez faire partie d'un groupe")
+
+    image = None
+    if body.image_url:
+        try:
+            image = store_image_from_url(body.image_url, "ai")
+        except Exception:
+            pass  # la recette est ajoutée sans image
+
+    recipe = Recipe(
+        name=body.name,
+        is_ai=True,
+        source="Gemini",
+        image_url=image,
+        instructions=body.instructions,
+        ingredients=body.ingredients,
+    )
+    session.add(recipe)
+    session.flush()
+    session.add(GroupeRecipe(group_id=membership.group_id, recipe_id=recipe.id))
+    session.commit()
+    session.refresh(recipe)
+    return {"recipe": with_image_url(recipe, str(request.base_url))}
 
 
 # POST Ajouter un ingrédient (quantité + unité)

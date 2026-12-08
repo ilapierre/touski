@@ -8,7 +8,7 @@ const toParagraphs = (text) =>
     .map((line) => line.trim())
     .filter(Boolean)
 
-function RecipeModal({ recipe, onClose, action }) {
+function RecipeModal({ recipe, onClose, action, footer }) {
   const dialogRef = useRef(null)
   const [failed, setFailed] = useState(false)
   const ingredients = recipe.ingredients ?? []
@@ -106,6 +106,7 @@ function RecipeModal({ recipe, onClose, action }) {
         )}
 
       </div>
+      {footer && <div className="modal-footer">{footer}</div>}
     </dialog>
   )
 }

@@ -18,6 +18,8 @@ export default function GroupRecipes() {
       if (res.ok) setRecipes(await res.json());
     }
     loadGroupRecipes();
+    window.addEventListener("group-recipes-changed", loadGroupRecipes);
+    return () => window.removeEventListener("group-recipes-changed", loadGroupRecipes);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -67,7 +69,7 @@ export default function GroupRecipes() {
                   className="group-recipes-remove"
                   onClick={() => remove(recipe)}
                 >
-                  Retirer des favoris
+                  Retirer
                 </button>
               </div>
             </div>

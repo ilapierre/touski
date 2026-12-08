@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes } from "react-router";
 import TopBar from "./components/navigation/TopBar";
+import GenerateRecipe from "./components/GenerateRecipe";
 import Landing from "./pages/Landing";
 import Profil from "./pages/Profil";
 import Foods from "./pages/Foods";
@@ -56,6 +57,7 @@ function App() {
         <Route path="/groupes" element={<Groupes />} />
         <Route path="/abonnement" element={<Abonnement />} />
       </Routes>
+      <GenerateRecipe />
     </>
   );
 }

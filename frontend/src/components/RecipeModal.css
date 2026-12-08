@@ -65,12 +65,11 @@
 
 .modal-header {
   display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
+  align-items: center;
   gap: 0.75rem;
 }
 
-.modal-header h2 {
+.recipe-modal .modal-header h2 {
   margin: 0;
   font-size: 1.75rem;
   line-height: 1.25;
@@ -162,6 +161,7 @@
 }
 
 .modal-header .group-recipe-btn {
+  margin-left: auto;
   font-size: 1.1rem;
 }
 
@@ -169,4 +169,17 @@
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
+}
+
+.modal-footer {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  padding: 1rem 2rem;
+  background: #fff;
+  border-top: 1px solid #e6e9ec;
 }
