@@ -242,5 +242,44 @@ describe("Composant abonnement", () => {
     expect(screen.queryByText("Entrer un numéro de carte valide.")).not.toBeInTheDocument();
 });
 
+it("valide la date d'expiration", async () => {
+    const userEmail = "owner@test.com";
+    localStorage.setItem("token", "test-token");
+    localStorage.setItem("activeGroupId", "1");
+    const endsAt = new Date("2028-12-07").toISOString();
+
+    fetch
+        .mockResolvedValueOnce({ 
+            ok: true, 
+            json: async () => ({ premium: false }) 
+        })
+        .mockResolvedValueOnce({ 
+            ok: true, 
+            json: async () => ({ email: userEmail }) 
+        })
+        .mockResolvedValueOnce({ 
+            ok: true, 
+            json: async () => [{ id: 1, email: userEmail, role: "owner" }] 
+        })
+        .mockResolvedValueOnce({ 
+            ok: true, 
+            json: async () => ({ ends_at: endsAt }) 
+        });
+
+    render(
+        <MemoryRouter>
+            <Abonnement />
+        </MemoryRouter>
+    );
+
+    fireEvent.click(await screen.findByText("Acheter maintenant"));
+    fireEvent.change(screen.getByLabelText("Numéro de carte *"), { target: { value: "1111 2222 3333 4444" } });
+    fireEvent.change(screen.getByLabelText("Expiration *"), { target: { value: "12/29" } });
+    fireEvent.change(screen.getByLabelText("CVV *"), { target: { value: "123" } });
+    fireEvent.click(screen.getByRole("button", { name: "Acheter" }));
+
+    expect(await screen.findByText("Plan Actif")).toBeInTheDocument();
+});
+
     // Fin du composant abonnement
 })
