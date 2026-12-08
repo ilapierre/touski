@@ -9,6 +9,7 @@ import Inscription from "./pages/Inscription";
 import Groupes from "./pages/groupes";
 import Abonnement from "./pages/Abonnement";
 import Frigo from "./pages/Frigo";
+import GroupRecipes from "./pages/GroupRecipes";
 
 // Si pas connecté, on redirige vers la connexion
 function RouteProtegee({ children }) {
@@ -31,6 +32,14 @@ function App() {
           element={
             <RouteProtegee>
               <Frigo />
+            </RouteProtegee>
+          }
+        />
+        <Route
+          path="/group-recipes"
+          element={
+            <RouteProtegee>
+              <GroupRecipes />
             </RouteProtegee>
           }
         />

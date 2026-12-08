@@ -11,7 +11,7 @@ from touski.db.database import get_session
 
 from touski.models.recipes import Recipe
 
-from touski.models.groups_recipes import GroupRecipe
+from touski.models.groups_recipes import GroupeRecipe
 
 SYSTEM_PROMPT = """You are a chef assistant built into Touski, an app that helps users cook with what they have in their fridge.
 

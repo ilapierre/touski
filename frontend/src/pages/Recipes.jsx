@@ -68,6 +68,33 @@ function Recipes() {
       current.includes(key) ? current.filter((k) => k !== key) : [...current, key],
     )
 
+  const token = localStorage.getItem('token')
+  const authHeaders = { Authorization: `Bearer ${token}` }
+  const [groupRecipes, setGroupRecipes] = useState(new Set())
+
+  useEffect(() => {
+    if (!token) return
+    fetch('/api/group-recipes/', { headers: { Authorization: `Bearer ${token}` } })
+      .then((res) => (res.ok ? res.json() : []))
+      .then((data) => setGroupRecipes(new Set(data.map((r) => r.id))))
+      .catch(() => {})
+  }, [token])
+
+  const toggleGroupRecipe = async ({ id }) => {
+    const isSaved = groupRecipes.has(id)
+    const res = await fetch(`/api/group-recipes/${id}`, {
+      method: isSaved ? 'DELETE' : 'POST',
+      headers: authHeaders,
+    })
+    if (!res.ok) return
+    setGroupRecipes((current) => {
+      const next = new Set(current)
+      if (isSaved) next.delete(id)
+      else next.add(id)
+      return next
+    })
+  }
+
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE))
 
   const pagination = (
@@ -121,11 +148,33 @@ function Recipes() {
         </p>
       )}
       <ul className="recipes-grid">
-        {recipes.map((r) => (
-          <li key={r.id}>
-            <RecipeCard recipe={r} onSelect={setSelected} />
-          </li>
-        ))}
+        {recipes.map((r) => {
+          const isSaved = groupRecipes.has(r.id)
+          return (
+            <li key={r.id}>
+              <RecipeCard recipe={r} onSelect={setSelected} />
+              {token && (
+                <button
+                  type="button"
+                  className={`group-recipe-btn${isSaved ? ' active' : ''}`}
+                  onClick={() => toggleGroupRecipe(r)}
+                  aria-pressed={isSaved}
+                  aria-label={isSaved ? 'Retirer des favoris' : 'Ajouter aux favoris'}
+                >
+                  <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                    <path
+                      d="M12 20.5s-7-4.3-9-8.8C1.7 8.6 3.4 5.5 6.4 5.5c1.9 0 3 .9 3.6 2h4c.6-1.1 1.7-2 3.6-2 3 0 4.7 3.1 3.4 6.2-2 4.5-9 8.8-9 8.8z"
+                      fill={isSaved ? 'currentColor' : 'none'}
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                </button>
+              )}
+            </li>
+          )
+        })}
       </ul>
       {pagination}
       {selected && <RecipeModal recipe={selected} onClose={() => setSelected(null)} />}
