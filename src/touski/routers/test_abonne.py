@@ -137,3 +137,9 @@ def test_abonnement(client, groupe):
         sub = db.query(Subscription).filter_by(group_id=groupe.id).first()
         assert sub is not None
         assert sub.status == SubscriptionStatus.ACTIVE
+        
+# utilisateur appartient à aucun groupe
+def test_nogr(client):
+    res = client.post("/abonnements/")
+    assert res.status_code == 400, res.text
+    assert res.json() == {"detail" : "L'utilisateur n'appartient à aucun groupe."}
