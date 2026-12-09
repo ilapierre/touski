@@ -108,3 +108,15 @@ def test_delete_membre(member_client, groupe):
     res = member_client.delete(f"/groupes/{groupe.id}")
     assert res.status_code == 400, res.text
     assert res.json() == {"erreur": "C'est le proprétaire qui peut supprimer ce groupe."}
+    
+#----------CE QUI CONCERNE LES MEMBRES D UN GROUPE----------#
+
+# GET : membres groupe
+# GET : membres d'un groupe (owner + member)
+def test_list_membres(member_client, groupe):
+    res = member_client.get(f"/groupes/{groupe.id}/membres")
+    assert res.status_code == 200, res.text
+
+    emails = [m["email"] for m in res.json()]
+    assert "owner@test.com" in emails
+    assert "member@test.com" in emails
