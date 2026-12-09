@@ -82,11 +82,10 @@ def test_supprime_groupe(client, groupe):
     assert res.json() == {"message": f"Groupe {groupe.id} supprimé avec succès"}
     
 # groupe non existant
+# Erreur de retourne : [DÉBOGAGE] Vérifier l'existence du groupe en premier dans la route de suppression.
+# Erreur de requête : [DÉBOGAGE] Correction du code le statut 404 dans la route de suppression.
 def test_groupe(client):
     res = client.delete("/groupes/26")
     assert res.status_code == 404, res.text
     assert res.json() == {"erreur": "Groupe Introuvable"}
     
-# Erreur de retourne : [DÉBOGAGE] Vérifier l'existence du groupe en premier dans la route de suppression.
-# Erreur de requête : 
-
