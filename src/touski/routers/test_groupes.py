@@ -213,3 +213,9 @@ def test_supprime_membre(client, groupe):
     res = client.delete(f"/groupes/{groupe.id}/membres/{membre_id}")
     assert res.status_code == 200, res.text
     assert res.json() == {"message": f"Membre {membre_id} retiré"}
+    
+# membre standard supprime
+def test_supprime_membres(member_client, groupe):
+    res = member_client.delete(f"/groupes/{groupe.id}/membres/1")
+    assert res.status_code == 403, res.text
+    assert res.json() == {"erreur": "Action non autorisée. Seul le propriétaire ou un privilégié peut retirer des membres."}
