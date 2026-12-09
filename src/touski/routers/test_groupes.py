@@ -225,3 +225,15 @@ def test_dlt_non_existant(client, groupe):
     res = client.delete(f"/groupes/{groupe.id}/membres/16")
     assert res.status_code == 404, res.text
     assert res.json() == {"erreur": "Membre introuvable."}
+    
+# privilegie supprime
+def test_dlt_privilegie(member_client, groupe):
+    with TestingSession() as db:
+        owner_id = db.query(GroupUser).filter_by(group_id=groupe.id, role=UserRole.OWNER).first().user_id
+        priv = db.query(GroupUser).filter_by(group_id=groupe.id, role=UserRole.STANDARD).first()
+        priv.role = UserRole.PRIVILEGED
+        db.commit()
+
+    res = member_client.delete(f"/groupes/{groupe.id}/membres/{owner_id}")
+    assert res.status_code == 403, res.text
+    assert res.json() == {"erreur": "Un membre privilégié ne peut pas retirer le propriétaire du groupe."}
