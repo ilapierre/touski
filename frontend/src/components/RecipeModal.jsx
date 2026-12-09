@@ -12,12 +12,23 @@ function RecipeModal({ recipe, onClose, action, footer }) {
   const dialogRef = useRef(null)
   const [failed, setFailed] = useState(false)
   const ingredients = recipe.ingredients ?? []
+  const token = localStorage.getItem('token')
+  const [matches, setMatches] = useState(recipe.matches ?? []) // aliment du frigo par ingrédient, ou null
+  const owned = matches.filter(Boolean).length
   const paragraphs = toParagraphs(recipe.instructions)
 
   useEffect(() => {
     const dialog = dialogRef.current
     if (dialog && !dialog.open) dialog.showModal()
   }, [])
+
+  useEffect(() => {
+    if (!token || !recipe.id || recipe.matches) return
+    fetch(`/api/recipes/${recipe.id}/pantry`, { headers: { Authorization: `Bearer ${token}` } })
+      .then((res) => (res.ok ? res.json() : { matches: [] }))
+      .then((data) => setMatches(data.matches))
+      .catch(() => {})
+  }, [recipe.id, recipe.matches, token])
 
   // Clic sur l'arrière-plan (le <dialog> lui-même) = fermeture
   const handleBackdropClick = (e) => {
@@ -83,9 +94,18 @@ function RecipeModal({ recipe, onClose, action, footer }) {
         {ingredients.length > 0 && (
           <section className="modal-section">
             <h3>Ingrédients</h3>
+            {matches.length > 0 && (
+              <p className="pantry-summary">
+                {owned} / {ingredients.length} dans ton frigo
+              </p>
+            )}
             <ul className="modal-ingredients">
               {ingredients.map((ing, i) => (
-                <li key={i}>
+                <li
+                  key={i}
+                  className={matches.length ? (matches[i] ? 'have' : 'missing') : undefined}
+                  title={matches[i] ? `Dans ton frigo : ${matches[i]}` : undefined}
+                >
                   <span>{ing.name}</span>
                   {ing.measure && <span className="measure">{ing.measure}</span>}
                 </li>

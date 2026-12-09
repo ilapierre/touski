@@ -15,6 +15,8 @@ function Recipes() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
   const [selected, setSelected] = useState(null)
+  const token = localStorage.getItem('token')
+  const [makeable, setMakeable] = useState(false) // seulement ce que le frigo permet de faire
   // TODO: pas encore branché au backend (les recettes n'ont pas de restrictions)
   const [excluded, setExcluded] = useState([])
 
@@ -27,13 +29,16 @@ function Recipes() {
     })
     if (query) params.set('q', query)
 
-    fetch(`/api/recipes/?${params}`, { signal: controller.signal })
+    const url = makeable ? '/api/recipes/makeable' : `/api/recipes/?${params}`
+    const headers = makeable ? { Authorization: `Bearer ${token}` } : undefined
+
+    fetch(url, { signal: controller.signal, headers })
       .then((res) => {
         if (!res.ok) throw new Error(`Erreur ${res.status}`)
         return res.json()
       })
       .then((data) => {
-        setTotal(data.total)
+        setTotal(data.total ?? data.recipes.length)
         setRecipes(data.recipes)
         setLoading(false)
       })
@@ -44,7 +49,7 @@ function Recipes() {
       })
 
     return () => controller.abort()
-  }, [page, query])
+  }, [page, query, makeable, token])
 
   const goToPage = (next) => {
     setLoading(true)
@@ -63,12 +68,18 @@ function Recipes() {
     setQuery(next)
   }
 
+  const toggleMakeable = () => {
+    setLoading(true)
+    setError(null)
+    setPage(0)
+    setMakeable(!makeable)
+  }
+
   const toggleRestriction = (key) =>
     setExcluded((current) =>
       current.includes(key) ? current.filter((k) => k !== key) : [...current, key],
     )
 
-  const token = localStorage.getItem('token')
   const authHeaders = { Authorization: `Bearer ${token}` }
   const [groupRecipes, setGroupRecipes] = useState(new Set())
 
@@ -152,16 +163,28 @@ function Recipes() {
   return (
     <main className="recipes">
       <h2>Recettes</h2>
-      <form className="search" role="search" onSubmit={handleSearch}>
-        <input
-          type="search"
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          placeholder="Rechercher une recette…"
-          aria-label="Rechercher une recette"
-        />
-        <button type="submit">Rechercher</button>
-      </form>
+      {token && (
+        <button
+          type="button"
+          className={`makeable-toggle${makeable ? ' active' : ''}`}
+          onClick={toggleMakeable}
+          aria-pressed={makeable}
+        >
+          Ce que je peux faire
+        </button>
+      )}
+      {!makeable && (
+        <form className="search" role="search" onSubmit={handleSearch}>
+          <input
+            type="search"
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            placeholder="Rechercher une recette…"
+            aria-label="Rechercher une recette"
+          />
+          <button type="submit">Rechercher</button>
+        </form>
+      )}
       <RestrictionFilter
         excluded={excluded}
         onToggle={toggleRestriction}
@@ -172,7 +195,11 @@ function Recipes() {
       {error && <p className="status error">Impossible de charger les recettes : {error}</p>}
       {!loading && !error && recipes.length === 0 && (
         <p className="status">
-          {query ? `Aucun résultat pour « ${query} ».` : 'Aucune recette pour le moment.'}
+          {makeable
+            ? "Aucune recette ne correspond à ce qu'il y a dans ton frigo."
+            : query
+              ? `Aucun résultat pour « ${query} ».`
+              : 'Aucune recette pour le moment.'}
         </p>
       )}
       <ul className="recipes-grid">
@@ -180,10 +207,15 @@ function Recipes() {
           <li key={r.id}>
             <RecipeCard recipe={r} onSelect={setSelected} />
             {saveButton(r)}
+            {makeable && (
+              <span className="pantry-badge">
+                {r.have} / {r.total}
+              </span>
+            )}
           </li>
         ))}
       </ul>
-      {pagination}
+      {!makeable && pagination}
       {selected && (
         <RecipeModal
           recipe={selected}

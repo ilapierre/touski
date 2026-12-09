@@ -1,21 +1,27 @@
 from typing import Annotated
+
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from pydantic import BaseModel, Field
 
+from touski.core.dependencies import get_current_user
 from touski.db.database import get_session_dependency
 from touski.models import GroupeRecipe, GroupUser, Recipe
 from touski.restrictions import LABELS
 from touski.routers.abonnements import require_subscriber
-from touski.services.restriction_service import user_restrictions
 from touski.services.ai_service import (
     OffTopicError,
     RecipeGenerationError,
     generate_recipe,
 )
+from touski.services.pantry_service import fridge_foods, match_ingredients
 from touski.services.recipe_service import fetch_mealdb_recipes
+from touski.services.restriction_service import user_restrictions
 from touski.services.static_service import store_image_from_url, with_image_url
 
 router = APIRouter(prefix="/recipes", tags=["recipes"])
+
+# Nombre max d'aliments du frigo envoyés à l'IA
+MAX_FRIDGE_ITEMS = 50
 
 Limit = Annotated[int, Query(ge=1, le=100, description="Nombre max de recettes")]
 Offset = Annotated[int, Query(ge=0, description="Nombre de recettes à sauter")]
@@ -48,6 +54,34 @@ def list_recipes(
     }
 
 
+# GET Les recettes qu'on peut faire avec le frigo, les mieux couvertes d'abord
+@router.get("/makeable")
+def makeable_recipes(
+    request: Request,
+    limit: Limit = 24,
+    session=Depends(get_session_dependency),
+    user=Depends(get_current_user),
+):
+    foods = fridge_foods(session, user.id)
+    scored = []
+    for recipe in session.query(Recipe):
+        if not recipe.ingredients:
+            continue
+        matches = match_ingredients(recipe.ingredients, foods)
+        have = sum(m is not None for m in matches)
+        if have:
+            scored.append((have / len(matches), have, len(matches), recipe))
+
+    scored.sort(key=lambda s: (-s[0], -s[1]))
+    base_url = str(request.base_url)
+    return {
+        "recipes": [
+            {**with_image_url(r, base_url), "have": have, "total": total}
+            for _, have, total, r in scored[:limit]
+        ]
+    }
+
+
 # GET Recette par ID
 @router.get("/{recipe_id}")
 def get_recipe(
@@ -57,6 +91,21 @@ def get_recipe(
         return {"recipe": with_image_url(recipe, str(request.base_url))}
 
     raise HTTPException(404, detail="Recipe not found")
+
+
+# GET Pour chaque ingrédient, l'aliment du frigo de l'utilisateur qui le couvre (ou null)
+@router.get("/{recipe_id}/pantry")
+def recipe_pantry(
+    recipe_id: int,
+    session=Depends(get_session_dependency),
+    user=Depends(get_current_user),
+):
+    recipe = session.get(Recipe, recipe_id)
+    if not recipe:
+        raise HTTPException(404, detail="Recipe not found")
+
+    foods = fridge_foods(session, user.id)
+    return {"matches": match_ingredients(recipe.ingredients or [], foods)}
 
 
 # TODO: ------ Les endpoints suivants nécessitent l'authentification ------
@@ -99,13 +148,22 @@ def generate_recipe_ai(
     user=Depends(require_subscriber),
 ):
     restrictions = [LABELS[r]["en"] for r in user_restrictions(session, user.id)]
+    foods = fridge_foods(session, user.id)
+    fridge = [f.name[:60] for f in foods[:MAX_FRIDGE_ITEMS]]
     try:
-        recipe = generate_recipe(body.request, restrictions=restrictions)
+        recipe = generate_recipe(body.request, ingredients=fridge, restrictions=restrictions)
     except OffTopicError:
         raise HTTPException(422, "Je ne peux répondre qu'aux questions de cuisine.")
     except RecipeGenerationError:
         raise HTTPException(502, "L'IA n'a pas retourné de recette valide.")
 
+    ingredients = [
+        {
+            "name": i["name"],
+            "measure": " ".join(str(v) for v in (i.get("quantity"), i.get("unit")) if v),
+        }
+        for i in recipe.ingredients
+    ]
     return {
         "recipe": {
             "name": recipe.name,
@@ -113,13 +171,9 @@ def generate_recipe_ai(
             "source": recipe.source,
             "image_url": recipe.image_url,
             "instructions": recipe.instructions,
-            "ingredients": [
-                {
-                    "name": i["name"],
-                    "measure": " ".join(str(v) for v in (i.get("quantity"), i.get("unit")) if v),
-                }
-                for i in recipe.ingredients
-            ],
+            "ingredients": ingredients,
+            # Pas d'id avant l'ajout: le rapprochement avec le frigo est fait ici
+            "matches": match_ingredients(ingredients, foods),
         }
     }
 

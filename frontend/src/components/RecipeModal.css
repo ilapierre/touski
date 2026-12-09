@@ -138,6 +138,43 @@
   text-transform: capitalize;
 }
 
+.pantry-summary {
+  margin: -0.25rem 0 0.6rem;
+  color: #57606a;
+  font-size: 0.85rem;
+}
+
+.modal-ingredients li.have,
+.modal-ingredients li.missing {
+  position: relative;
+  padding-left: 1.75rem;
+}
+
+.modal-ingredients li.have::before,
+.modal-ingredients li.missing::before {
+  content: "";
+  position: absolute;
+  left: 0.75rem;
+  top: 50%;
+  width: 0.5rem;
+  height: 0.5rem;
+  border: 2px solid #1f9d55;
+  border-radius: 50%;
+  transform: translateY(-50%);
+}
+
+.modal-ingredients li.have::before {
+  background: #1f9d55;
+}
+
+.modal-ingredients li.missing {
+  color: #6e7781;
+}
+
+.modal-ingredients li.missing::before {
+  border-color: #c4cad0;
+}
+
 .modal-ingredients .measure {
   flex-shrink: 0;
   color: #57606a;

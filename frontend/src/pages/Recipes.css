@@ -61,6 +61,35 @@
   border-color: #e5736a;
 }
 
+.makeable-toggle {
+  margin-bottom: 1rem;
+  padding: 0.5rem 1.1rem;
+  color: #1f5f3f;
+  background: #fff;
+  border: 2px solid #1f5f3f;
+  border-radius: 999px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.makeable-toggle.active {
+  color: #fff;
+  background: #1f5f3f;
+}
+
+.pantry-badge {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+  padding: 0.2rem 0.65rem;
+  color: #fff;
+  background: #1f5f3f;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.25);
+}
+
 .recipes-grid > li > .group-recipe-btn {
   position: absolute;
   top: 0.5rem;

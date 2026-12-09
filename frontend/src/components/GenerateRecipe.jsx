@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate } from "react-router";
 import RecipeModal from "./RecipeModal";
 import "./GenerateRecipe.css";
 
-const PAGES = ["/recipes", "/group-recipes"];
+const PAGES = ["/recipes", "/group-recipes", "/frigo"];
 const EXAMPLES = [
   "Pain aux bananes et chocolat",
   "Tacos au bœuf",
