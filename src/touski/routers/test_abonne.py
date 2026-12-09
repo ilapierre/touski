@@ -83,3 +83,9 @@ def test_etat_connecte(client, groupe):
         db.commit()
 
         assert client.get("/abonnements/moi").json() == {"premium": False}
+        
+# abonnement gratuit
+def test_gratui(client):
+    res = client.get("/abonnements/moi")
+    assert res.status_code == 200, res.text
+    assert res.json() == {"premium": False}
