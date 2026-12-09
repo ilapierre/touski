@@ -73,7 +73,7 @@ def update_groupe(groupe_id: int):
 def delete_groupe(groupe_id: int, response: Response, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     groupe = db.query(Group).filter(Group.id == groupe_id).first()
     if not groupe:
-        response.status_code = status.HTTP_404_BAD_REQUEST
+        response.status_code = status.HTTP_404_NOT_FOUND
         return {"erreur" : "Groupe Introuvable"}
     
     membership = db.query(GroupUser).filter_by(group_id = groupe_id, user_id = current_user.id).first()
