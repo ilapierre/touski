@@ -60,6 +60,7 @@ function Foods() {
     setQuery(next)
   }
   async function handleDelete(food) {
+    if (!window.confirm(`Êtes-vous sûr.e de vouloir supprimer cet aliment ?`)) return;
     const res = await fetch(`/api/foods/${food.id}`, {
       method: "DELETE",
       headers: {
