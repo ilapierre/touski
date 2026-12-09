@@ -60,63 +60,76 @@ function Foods() {
     setQuery(next)
   }
 
-  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE))
+  async function handleDelete(food) {
+    const res = await fetch(`/api/foods/${food.id}`, {
+      method: "DELETE",
+      headers: {
+         Authorization: `Bearer ${token}`,
+      },
+    });
+if (!res.ok){
+  const data = await response.json().catch(() => ({}));
+  throw new Erreur(data.error || "L'aliment n'a pas pu être supprimé.")
+}
+  }
+}
+const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE))
 
-  const pagination = (
-    <nav className="pagination" aria-label="Pagination">
-      <button
-        type="button"
-        onClick={() => goToPage(page - 1)}
-        disabled={page === 0 || loading}
-        aria-label="Page précédente"
-      >
-        ←
-      </button>
-      <span>
-        Page {page + 1} sur {totalPages}
-      </span>
-      <button
-        type="button"
-        onClick={() => goToPage(page + 1)}
-        disabled={page + 1 >= totalPages || loading}
-        aria-label="Page suivante"
-      >
-        →
-      </button>
-    </nav>
-  )
+const pagination = (
+  <nav className="pagination" aria-label="Pagination">
+    <button
+      type="button"
+      onClick={() => goToPage(page - 1)}
+      disabled={page === 0 || loading}
+      aria-label="Page précédente"
+    >
+      ←
+    </button>
+    <span>
+      Page {page + 1} sur {totalPages}
+    </span>
+    <button
+      type="button"
+      onClick={() => goToPage(page + 1)}
+      disabled={page + 1 >= totalPages || loading}
+      aria-label="Page suivante"
+    >
+      →
+    </button>
+  </nav>
+)
 
-  return (
-    <main className="foods">
-      <h2>Aliments</h2>
-      <form className="search" role="search" onSubmit={handleSearch}>
-        <input
-          type="search"
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          placeholder="Rechercher un aliment…"
-          aria-label="Rechercher un aliment"
-        />
-        <button type="submit">Rechercher</button>
-      </form>
-      {loading && <p className="status">Chargement…</p>}
-      {error && <p className="status error">Impossible de charger les aliments : {error}</p>}
-      {!loading && !error && foods.length === 0 && (
-        <p className="status">
-          {query ? `Aucun résultat pour « ${query} ».` : 'Aucun aliment pour le moment.'}
-        </p>
-      )}
-      <ul className="foods-grid">
-        {foods.map((a) => (
-          <li key={a.id}>
-            <FoodCard food={a} onSelect={setSelected} />
-          </li>
-        ))}
-      </ul>
-      {pagination}
-      {selected && <FoodModal food={selected} onClose={() => setSelected(null)} />}
-    </main>
-  )
+return (
+  <main className="foods">
+    <h2>Aliments</h2>
+    <form className="search" role="search" onSubmit={handleSearch}>
+      <input
+        type="search"
+        value={input}
+        onChange={(e) => setInput(e.target.value)}
+        placeholder="Rechercher un aliment…"
+        aria-label="Rechercher un aliment"
+      />
+      <button type="submit">Rechercher</button>
+    </form>
+    {loading && <p className="status">Chargement…</p>}
+    {error && <p className="status error">Impossible de charger les aliments : {error}</p>}
+    {!loading && !error && foods.length === 0 && (
+      <p className="status">
+        {query ? `Aucun résultat pour « ${query} ».` : 'Aucun aliment pour le moment.'}
+      </p>
+    )}
+    <ul className="foods-grid">
+      {foods.map((a) => (
+        <li key={a.id}>
+          <FoodCard food={a} onSelect={setSelected} />
+        </li>
+      ))}
+    </ul>
+    {pagination}
+    {selected && <FoodModal food={selected} onClose={() => setSelected(null)} />}
+  </main>
+)
 }
 
 export default Foods
