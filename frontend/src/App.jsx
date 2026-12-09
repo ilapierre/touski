@@ -47,7 +47,7 @@ function App() {
         />
         <Route path="/groupes" element={<Groupes />} />
         <Route path="/abonnement" element={<Abonnement />} />
-        <Route path="/addFood" element={<FoodForm />} />
+        <Route path="/foodForm" element={<FoodForm />} />
       </Routes>
     </>
   );
