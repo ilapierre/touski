@@ -143,3 +143,19 @@ def test_nogr(client):
     res = client.post("/abonnements/")
     assert res.status_code == 400, res.text
     assert res.json() == {"detail" : "L'utilisateur n'appartient à aucun groupe."}
+    
+# DELETE : abonnement annulé
+def test_annuler_message_succes(client, groupe):
+    with TestingSession() as db:
+        db.add(
+            Subscription(
+                group_id=groupe.id,
+                status=SubscriptionStatus.ACTIVE,
+                ends_at=datetime.now() + timedelta(days=30),
+            )
+        )
+        db.commit()
+
+    res = client.delete("/abonnements/moi")
+    assert res.status_code == 200, res.text
+    assert res.json() == {"message": "Abonnement annulé avec succès."}
