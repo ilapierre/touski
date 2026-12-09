@@ -199,3 +199,17 @@ def test_upd_membres_existant(client, groupe):
     )
     assert res.status_code == 404, res.text
     assert res.json() == {"erreur": "Membre introuvable."}
+    
+# DELETE : supprime membre
+def test_supprime_membre(client, groupe):
+    with TestingSession() as db:
+        membre = User(name="Membre", email="membre@test.com", hashed_password="pw")
+        db.add(membre)
+        db.commit()
+        db.add(GroupUser(group_id=groupe.id, user_id=membre.id, role=UserRole.STANDARD))
+        db.commit()
+        membre_id = membre.id
+
+    res = client.delete(f"/groupes/{groupe.id}/membres/{membre_id}")
+    assert res.status_code == 200, res.text
+    assert res.json() == {"message": f"Membre {membre_id} retiré"}
