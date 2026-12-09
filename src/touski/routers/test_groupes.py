@@ -168,3 +168,16 @@ def test_membre_standard(member_client, groupe):
     )
     assert res.status_code == 403, res.text
     assert res.json() == {"erreur": "Action non autorisée. Seul le propriétaire ou un privilégié peut inviter des membres."}
+   
+# PUT : changement rôle 
+def test_upd_role(client, groupe):
+    with TestingSession() as db:
+        membre = User(name="Membre", email="membre@test.com", hashed_password="pw")
+        db.add(membre)
+        db.commit()
+        db.add(GroupUser(group_id=groupe.id, user_id=membre.id, role=UserRole.STANDARD))
+        db.commit()
+        membre_id = membre.id
+    res = client.put(f"/groupes/{groupe.id}/membres/{membre_id}", json={"role": "privileged"})
+    assert res.status_code == 200, res.text
+    assert res.json() == {"message": f"Membre {membre_id} du groupe {groupe.id} mis à jour"}
