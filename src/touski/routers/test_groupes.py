@@ -159,3 +159,12 @@ def test_membre_groupe(client, groupe):
     )
     assert res.status_code == 400, res.text
     assert res.json() == {"erreur": "L'utilisateur est déjà membre de ce groupe."}
+    
+# standart interdit d'ajout
+def test_membre_standard(member_client, groupe):
+    res = member_client.post(
+        f"/groupes/{groupe.id}/membres",
+        json={"email": "new@test.com", "nickname": "new", "role": "standard"},
+    )
+    assert res.status_code == 403, res.text
+    assert res.json() == {"erreur": "Action non autorisée. Seul le propriétaire ou un privilégié peut inviter des membres."}
