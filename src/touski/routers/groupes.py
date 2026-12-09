@@ -71,6 +71,11 @@ def update_groupe(groupe_id: int):
 #pour supprimer un groupe
 @router.delete("/{groupe_id}")
 def delete_groupe(groupe_id: int, response: Response, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    groupe = db.query(Group).filter(Group.id == groupe_id).first()
+    if not groupe:
+        response.status_code = status.HTTP_404_NOT_FOUND
+        return {"erreur" : "Groupe Introuvable"}
+    
     membership = db.query(GroupUser).filter_by(group_id = groupe_id, user_id = current_user.id).first()
     if not membership:
         response.status_code = status.HTTP_400_BAD_REQUEST
@@ -80,11 +85,6 @@ def delete_groupe(groupe_id: int, response: Response, current_user: User = Depen
     if membership.role.value not in ["owner", "propriétaire"]:
         response.status_code = status.HTTP_400_BAD_REQUEST
         return {"erreur": "C'est le proprétaire qui peut supprimer ce groupe."}
-    
-    groupe = db.query(Group).filter(Group.id == groupe_id).first()
-    if not groupe:
-        response.status_code = status.HTTP_404_BAD_REQUEST
-        return {"erreur" : "Groupe Introuvable"}
     
     db.query(GroupUser).filter(GroupUser.group_id == groupe_id).delete()
     db.delete(groupe)
