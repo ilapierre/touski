@@ -55,9 +55,21 @@ src/touski/
 | `/users` | `routers/users.py` | Gestion des utilisateurs, de leur profil, de leurs groupes |
 | `/foods` | `routers/foods.py` | CRUD des aliments |
 | `/restrictions` | `routers/restrictions.py` | Liste des 14 restrictions (allergènes) et restrictions d'un utilisateur |
-| `/recipes` | `routers/recipes.py` | CRUD des recettes, génération de recettes |
+| `/recipes` | `routers/recipes.py` | CRUD des recettes, recettes réalisables, génération IA (voir [Recettes]({{ site.baseurl }}{% link recettes.md %})) |
+| `/group-recipes` | `routers/group_recipes.py` | Recettes favorites (table `groups_recipes`) |
+| `/frigo` | `routers/frigo.py` | Aliments du frigo d'un utilisateur |
 | `/groupes` | `routers/groupes.py` | CRUD des groupes et gestion de leurs membres |
 | `/abonnements` | `routers/abonnements.py` | Abonnements utilisateurs |
+
+### Services
+
+| Fichier | Contenu |
+|---|---|
+| `ai_service.py` | Génération de recettes avec Gemini |
+| `pantry_service.py` | Rapprochement des ingrédients d'une recette avec le frigo |
+| `recipe_service.py` | Import des recettes TheMealDB |
+| `restriction_service.py` | Restrictions des utilisateurs et des groupes |
+| `static_service.py` | Stockage des images dans `static/` |
 
 La liste complète des routes est disponible via l'adresse `/docs` (Swagger) lorsque le backend est démarré, par exemple `http://127.0.0.1:8080/docs`.
 
@@ -78,8 +90,8 @@ frontend/src/
 ```
 
 - **`App.jsx`**: Déclare les routes de l'application (React Router). La route `/profil` est protégée : sans jeton dans le `localStorage`, l'utilisateur est redirigé vers `/connexion`.
-- **`pages/`**: Une page par route (`Landing`, `Foods`, `Recipes`, `Connexion`, `Inscription`, `Profil`, `groupes`, `Abonnement`).
-- **`components/`**: Composants réutilisables (`TopBar`, `FoodCard`, `FoodModal`, `RecipeCard`, `RecipeModal`).
+- **`pages/`**: Une page par route (`Landing`, `Foods`, `Recipes`, `Frigo`, `GroupRecipes`, `Connexion`, `Inscription`, `Profil`, `groupes`, `Abonnement`).
+- **`components/`**: Composants réutilisables (`TopBar`, `FoodCard`, `FoodModal`, `RecipeCard`, `RecipeModal`, `GenerateRecipe`).
 
 En développement, Vite redirige les appels vers le backend (`frontend/vite.config.js`) :
 

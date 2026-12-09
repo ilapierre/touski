@@ -1,6 +1,7 @@
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
+from google.genai.errors import APIError
 from pydantic import BaseModel, Field
 
 from touski.core.dependencies import get_current_user
@@ -156,6 +157,8 @@ def generate_recipe_ai(
         raise HTTPException(422, "Je ne peux répondre qu'aux questions de cuisine.")
     except RecipeGenerationError:
         raise HTTPException(502, "L'IA n'a pas retourné de recette valide.")
+    except APIError:
+        raise HTTPException(503, "Le service d'IA est indisponible. Veuillez réessayer.")
 
     ingredients = [
         {
@@ -186,9 +189,8 @@ def add_recipe_ai(
     session=Depends(get_session_dependency),
     user=Depends(require_subscriber),
 ):
+    # L'abonnement est lié au premier groupe: un abonné a forcément un groupe
     membership = session.query(GroupUser).filter_by(user_id=user.id).first()
-    if not membership:
-        raise HTTPException(403, "Vous devez faire partie d'un groupe")
 
     image = None
     if body.image_url:

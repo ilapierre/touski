@@ -1,6 +1,7 @@
 from datetime import datetime, timedelta
 
 import pytest
+from google.genai.errors import APIError
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
@@ -135,3 +136,11 @@ def test_genai_preview_includes_fridge_matches_for_its_ingredients(client, monke
     recipe = client.post("/recipes/genai", json={"request": "x"}).json()["recipe"]
     assert recipe["ingredients"][0] == {"name": "Chicken", "measure": "2 pieces"}
     assert recipe["matches"] == ["Chicken breast", None]
+
+
+def test_genai_reports_an_unavailable_ai_service_as_503(client, monkeypatch):
+    def down(*a, **kw):
+        raise APIError(503, {"error": {"message": "overloaded"}})
+
+    monkeypatch.setattr("touski.routers.recipes.generate_recipe", down)
+    assert client.post("/recipes/genai", json={"request": "x"}).status_code == 503
