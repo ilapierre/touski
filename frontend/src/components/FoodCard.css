@@ -8,7 +8,9 @@
   border: 1px solid #e6e9ec;
   border-radius: 12px;
   box-shadow: 0 1px 3px rgb(31 35 40 / 0.06);
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
 }
 
 .food-card:hover {
@@ -123,7 +125,7 @@
 }
 
 .food-open::after {
-  content: '';
+  content: "";
   position: absolute;
   inset: 0;
 }
@@ -135,4 +137,17 @@
 .food-card:has(.food-open:focus-visible) {
   outline: 2px solid #0969da;
   outline-offset: 2px;
+}
+
+.food-delete {
+  background-color: #ec0404;
+  border: none;
+  border-radius: 8px;
+  font: inherit;
+  color: #ffffff;
+  cursor: pointer;
+}
+
+.food-delete:hover {
+  background-color: #f59d9d;
 }
