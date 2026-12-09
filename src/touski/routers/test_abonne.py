@@ -123,3 +123,17 @@ def test_actif(client, groupe):
     res = client.get("/abonnements/moi")
     assert res.status_code == 200, res.text
     assert res.json()["premium"] is True
+    
+# POST : achat abonnement
+def test_abonnement(client, groupe):
+    res = client.post("/abonnements/")
+    assert res.status_code == 201, res.text
+
+    data = res.json()
+    assert data["message"] == "Abonnement activé avec succès"
+    assert "ends_at" in data
+
+    with TestingSession() as db:
+        sub = db.query(Subscription).filter_by(group_id=groupe.id).first()
+        assert sub is not None
+        assert sub.status == SubscriptionStatus.ACTIVE
