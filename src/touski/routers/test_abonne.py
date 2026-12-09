@@ -85,7 +85,23 @@ def test_etat_connecte(client, groupe):
         assert client.get("/abonnements/moi").json() == {"premium": False}
         
 # abonnement gratuit
-def test_gratui(client):
+def test_gratuit(client):
+    res = client.get("/abonnements/moi")
+    assert res.status_code == 200, res.text
+    assert res.json() == {"premium": False}
+
+# abonnement expirer
+def test_expirer(client, groupe):
+    with TestingSession() as db:
+        db.add(
+            Subscription(
+                group_id=groupe.id,
+                status=SubscriptionStatus.ACTIVE,
+                ends_at=datetime.now() - timedelta(days=1),
+            )
+        )
+        db.commit()
+
     res = client.get("/abonnements/moi")
     assert res.status_code == 200, res.text
     assert res.json() == {"premium": False}
