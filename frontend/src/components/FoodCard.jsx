@@ -1,5 +1,5 @@
 import { useState } from "react";
-import useNavigate from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import "./FoodCard.css";
 
 const macros = [
@@ -90,7 +90,7 @@ function FoodCard({ food, onSelect, onAdd, onDelete }) {
             onClick={handleDelete}
             disabled={deleted}
           >
-            {deleted ? navigate("/") : "Supprimer"}
+            {deleted ? navigate("/foods") : "Supprimer"}
           </button>
         )}
       </div>
