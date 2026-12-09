@@ -142,3 +142,20 @@ def test_membre(client, groupe):
     assert res.status_code == 404, res.text
     assert res.json() == {"erreur": f"Aucun utilisateur trouvé avec le courriel 'new@test.com'."}
     
+# membre déjà du groupe
+def test_membre_groupe(client, groupe):
+    with TestingSession() as db:
+        member = User(name="Membre", email="membre@test.com", hashed_password="pw")
+        db.add(member)
+        db.commit()
+        db.refresh(member)
+
+        db.add(GroupUser(group_id=groupe.id, user_id=member.id, role=UserRole.STANDARD, nickname="membre"))
+        db.commit()
+
+    res = client.post(
+        f"/groupes/{groupe.id}/membres",
+        json={"email": "membre@test.com", "nickname": "membre", "role": "standard"},
+    )
+    assert res.status_code == 400, res.text
+    assert res.json() == {"erreur": "L'utilisateur est déjà membre de ce groupe."}
