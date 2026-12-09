@@ -112,7 +112,6 @@ def test_delete_membre(member_client, groupe):
 #----------CE QUI CONCERNE LES MEMBRES D UN GROUPE----------#
 
 # GET : membres groupe
-# GET : membres d'un groupe (owner + member)
 def test_list_membres(member_client, groupe):
     res = member_client.get(f"/groupes/{groupe.id}/membres")
     assert res.status_code == 200, res.text
@@ -120,3 +119,16 @@ def test_list_membres(member_client, groupe):
     emails = [m["email"] for m in res.json()]
     assert "owner@test.com" in emails
     assert "member@test.com" in emails
+    
+# POST : ajout membre 
+def test_add_membre(client, groupe):
+    with TestingSession() as db:
+        db.add(User(name="Invited", email="invited@test.com", hashed_password="pw"))
+        db.commit()
+
+    res = client.post(
+        f"/groupes/{groupe.id}/membres",
+        json={"email": "invited@test.com", "nickname": "Inv", "role": "standard"},
+    )
+    assert res.status_code == 201, res.text
+    as
