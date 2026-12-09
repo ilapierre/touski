@@ -159,3 +159,9 @@ def test_annuler_message_succes(client, groupe):
     res = client.delete("/abonnements/moi")
     assert res.status_code == 200, res.text
     assert res.json() == {"message": "Abonnement annulé avec succès."}
+    
+# utilisateur appartient à aucun groupe
+def test_dlt_nogr(client):
+    res = client.delete("/abonnements/moi")
+    assert res.status_code == 200, res.text
+    assert res.json() == {"message": "Abonnement annulé"}
