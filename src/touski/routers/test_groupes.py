@@ -219,3 +219,9 @@ def test_supprime_membres(member_client, groupe):
     res = member_client.delete(f"/groupes/{groupe.id}/membres/1")
     assert res.status_code == 403, res.text
     assert res.json() == {"erreur": "Action non autorisée. Seul le propriétaire ou un privilégié peut retirer des membres."}
+    
+# supprime membre non existant
+def test_dlt_non_existant(client, groupe):
+    res = client.delete(f"/groupes/{groupe.id}/membres/16")
+    assert res.status_code == 404, res.text
+    assert res.json() == {"erreur": "Membre introuvable."}
