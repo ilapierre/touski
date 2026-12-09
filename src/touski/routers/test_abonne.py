@@ -105,3 +105,21 @@ def test_expirer(client, groupe):
     res = client.get("/abonnements/moi")
     assert res.status_code == 200, res.text
     assert res.json() == {"premium": False}
+    
+# abonnement actif
+def test_actif(client, groupe):
+    ends_at = datetime.now() + timedelta(days=365)
+
+    with TestingSession() as db:
+        db.add(
+            Subscription(
+                group_id=groupe.id,
+                status=SubscriptionStatus.ACTIVE,
+                ends_at=ends_at,
+            )
+        )
+        db.commit()
+
+    res = client.get("/abonnements/moi")
+    assert res.status_code == 200, res.text
+    assert res.json()["premium"] is True
