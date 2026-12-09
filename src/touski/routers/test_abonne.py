@@ -144,7 +144,7 @@ def test_nogr(client):
     assert res.status_code == 400, res.text
     assert res.json() == {"detail" : "L'utilisateur n'appartient à aucun groupe."}
     
-# DELETE : abonnement annulé
+# DELETE : abonnement annulé succès
 def test_annuler_message_succes(client, groupe):
     with TestingSession() as db:
         db.add(
@@ -166,3 +166,8 @@ def test_dlt_nogr(client):
     assert res.status_code == 200, res.text
     assert res.json() == {"message": "Aucun groupe trouvé pour l'utilisateur."}
     
+# abonnement annulé
+def test_dlt_annuler(client, groupe):
+    res = client.delete("/abonnements/moi")
+    assert res.status_code == 200, res.text
+    assert res.json() == {"message": "Abonnement annulé"}
