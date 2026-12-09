@@ -1,7 +1,7 @@
 from typing import Annotated
 import uuid
 
-from alembic.util import status
+from fastapi import status
 from fastapi import HTTPException, Request, APIRouter, Depends, Query, UploadFile, File
 from sqlalchemy.orm import Session
 from sqlalchemy.orm import selectinload
@@ -25,14 +25,14 @@ Limit = Annotated[int, Query(ge=1, le=100, description="Nombre max d'aliments")]
 Offset = Annotated[int, Query(ge=0, description="Nombre d'aliments à sauter")]
 
 #Modèles Pydantic pour la validation des données
-class AddFood(BaseModel): 
+class AddFood(BaseModel):
     name: str
-    image_url: UploadFile = File(None) 
+    image_url: UploadFile = File(None)
     calories: int | None = None
     fat: int | None = None
     proteines: int | None = None
     carbohydrates: int | None = None
-    
+
 
 def food_out(food: Food, base_url: str) -> dict:
     allergens = sorted(r.restriction for r in food.restrictions)
@@ -91,32 +91,32 @@ def get_food(food_id: int, request: Request, session=Depends(get_session_depende
 # POST Créer un aliment (ajout manuel)
 @router.post("/addFood", status_code=201)
 def create_food(
-    data: AddFood, 
+    data: AddFood,
     request: Request,
-    db: Session = Depends(get_session_dependency), 
+    db: Session = Depends(get_session_dependency),
     current_user: User = Depends(get_current_user),
  ):
- if "create_food" not in current_user.get("permissions", []):
+ if not current_user.is_admin:
     raise HTTPException(
         status_code=403,
         detail="Vous n'avez pas la permission de créer un aliment."
-        ) 
+        )
  try:
-  
+
   image_url = None
   if hasattr(data, "photo") and data.photo:
       unique_filename = f"{uuid.uuid4()}{Path(data.photo.filename).suffix}"
       image_path = unique_filename
-      
+
       with open(image_path, "wb") as buffer:
           buffer.write(data.photo.file.read())
           image_url = f"/static/images/{unique_filename}"
-  new_food = AddFood(
+  new_food = Food(
     name = data.name,
-    image_url = data.image_url,
-    calories = image_url if image_url else data.image_url,
+    image_url = image_url,
+    kcal = data.calories,
     fat = data.fat,
-    proteines = data.proteines,
+    proteins = data.proteines,
     carbohydrates = data.carbohydrates,
 )
   db.add(new_food)
@@ -124,7 +124,7 @@ def create_food(
   db.refresh(new_food)
   return {
          "message": "Aliment créé avec succès !",
-         "data": new_food
+         "data": food_out(new_food, str(request.base_url))
     }
  except Exception as e:
      db.rollback()
@@ -134,10 +134,36 @@ def create_food(
       )
 
 
+# POST Image d'un aliment
+@router.post("/{food_id}/image")
+async def upload_food_image(
+    food_id: int,
+    request: Request,
+    image: UploadFile = File(...),
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_session_dependency),
+):
+    if image.content_type not in ("image/jpeg", "image/png", "image/gif", "image/webp"):
+        raise HTTPException(status_code=400, detail="Format accepté : JPG, PNG, GIF ou WEBP")
+
+    contenu = await image.read()
+    if len(contenu) > 5 * 1024 * 1024:
+        raise HTTPException(status_code=400, detail="Image trop lourde (max 5 Mo)")
+
+    food = db.get(Food, food_id)
+    if not food:
+        raise HTTPException(status_code=404, detail="Aliment non trouvé")
+
+    food.image_url = store_image_bytes(contenu, image.content_type, "foods")
+    db.commit()
+    db.refresh(food)
+    return food_out(food, str(request.base_url))
+
+
 # PUT Modification d'un aliment
 @router.put("/{food_id}")
 def update_food(
-    food_id: int, 
+    food_id: int,
     data : AddFood,
     db: Session = Depends(get_session_dependency),
     current_user: User = Depends(get_current_user),
@@ -146,7 +172,7 @@ def update_food(
        raise HTTPException(
            status_code=403,
            detail="Vous n'avez pas la permission de modifier un aliment."
-           ) 
+           )
  try:
      db_food = db.query(Food).filter(Food.id == food_id).first()
      if not db_food:
@@ -156,11 +182,11 @@ def update_food(
             )
      update_food = data.dict(exclude_unset=True)
      for key, value in update_food.items():
-          setattr(db_food, key, value)   
-              
+          setattr(db_food, key, value)
+
      db.commit()
      db.refresh(db_food)
-     
+
      return {
         "message": f"Aliment {food_id} mis à jour avec succès !",
         "data": db_food
@@ -173,7 +199,7 @@ def update_food(
      status_code=status.HTTP_400_BAD_REQUEST,
       detail=f"Erreur lors de la modification de l'aliment : {str(e)}"
     )
-    
+
 # DELETE Suppression d'un aliment
 @router.delete("/{food_id}")
 def delete_food(food_id: int):

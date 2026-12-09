@@ -28,13 +28,14 @@ const FoodForm = () => {
     };
   });
   const [error, setError] = useState({});
-  const setMessage = useState("");
-  const setIsLoading = useState(false);
-  const setCurrentUserEmail = useState("");
+  const [message, setMessage] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+  const [currentUserEmail, setCurrentUserEmail] = useState("");
   const navigate = useNavigate();
   const token = localStorage.getItem("token");
   const isLoggedIn = !!token;
   const [fichier, setFichier] = useState(null);
+  const [fichierImage, setFichierImage] = useState(null);
 
 
 
@@ -70,26 +71,33 @@ const FoodForm = () => {
       ...formData,
       [name]: name === "quantite" ? parseInt(value) || 0 : value,
     });
-    setFichier(URL.createObjectURL(e.target.files[0]));
+    if (e.target.files && e.target.files[0]) {
+      setFichierImage(e.target.files[0]);
+      setFichier(URL.createObjectURL(e.target.files[0]));
+    }
   };
 
   const validate = () => {
     let errs = {};
     if (!formData.nom.trim()) errs.nom = "Le nom est requis !";
-    if (formData.calories < 0)
-      errs.calories = "Veuillez entrez un nombre de calories valide !";
-    if (formData.gras < 0)
-      errs.gras = "Veuillez entrez une quantité de gras valide !";
-    if (formData.proteines < 0)
-      errs.proteines = "Veuillez entrez une quantité de protéines valide !";
-    if (formData.glucides < 0)
-      errs.glucides = "Veuillez entrez une quantité de glucides valide !";
+    const estEntier = (v) => {
+      const n = Number(v);
+      return String(v).trim() !== "" && Number.isInteger(n) && n >= 0;
+    };
+    if (!estEntier(formData.calories))
+      errs.calories = "Veuillez entrer un nombre entier de calories valide !";
+    if (!estEntier(formData.gras))
+      errs.gras = "Veuillez entrer une quantité entière de gras valide !";
+    if (!estEntier(formData.proteines))
+      errs.proteines = "Veuillez entrer une quantité entière de protéines valide !";
+    if (!estEntier(formData.glucides))
+      errs.glucides = "Veuillez entrer une quantité entière de glucides valide !";
     setError(errs);
     setIsLoading(false);
     return Object.keys(errs).length === 0;
   };
 
-const donnees = {nom: formData.nom, image_url: formData.image_url, calories: formData.calories, gras: formData.gras, proteines: formData.proteines, glucides: formData.glucides};
+const donnees = {name: formData.nom, calories: Number(formData.calories), fat: Number(formData.gras), proteines: Number(formData.proteines), carbohydrates: Number(formData.glucides)};
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -143,9 +151,23 @@ const donnees = {nom: formData.nom, image_url: formData.image_url, calories: for
         });
         const data = await res.json();
         if (res.ok) {
+          if (fichierImage) {
+            const body = new FormData();
+            body.append("image", fichierImage);
+            const resImage = await fetch(`${API_URL}/foods/${data.data.id}/image`, {
+              method: "POST",
+              headers: { Authorization: `Bearer ${token}` },
+              body,
+            });
+            if (!resImage.ok) {
+              const dataImage = await resImage.json().catch(() => ({}));
+              setError(dataImage.detail || "Aliment ajouté, mais l'envoi de l'image a échoué.");
+              return;
+            }
+          }
           setMessage(`Aliment "${formData.nom}" ajouté avec succès !`);
         } else {
-          setError(data.error || "Erreur ! L'aliment n'a pas pu être ajouté.");
+          setError(data.detail || "Erreur ! L'aliment n'a pas pu être ajouté.");
         }
       } catch (error) {
         setError("Erreur lors de la connexion au serveur. Veuillez réessayer.");
@@ -207,7 +229,7 @@ const donnees = {nom: formData.nom, image_url: formData.image_url, calories: for
           <label>Protéines (g)</label>
           <input
             type="text"
-            name="protéines"
+            name="proteines"
             value={formData.proteines}
             onChange={handleChange}
           />
@@ -226,6 +248,9 @@ const donnees = {nom: formData.nom, image_url: formData.image_url, calories: for
           />
           {error.glucides && <span className="error">{error.glucides}</span>}
         </div>
+
+        {message && <span className="success">{message}</span>}
+        {typeof error === "string" && <span className="error">{error}</span>}
 
         <div className="btn_actions">
           <button type="submit" className="btn_submit">
