@@ -133,7 +133,7 @@ def test_add_membre(client, groupe):
     assert res.status_code == 201, res.text
     assert res.json()["membre"]["email"] == "new@test.com"
     
-# membre exist pas
+# personne exist pas
 def test_membre(client, groupe):
     res = client.post(
         f"/groupes/{groupe.id}/membres",
