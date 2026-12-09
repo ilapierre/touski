@@ -51,6 +51,20 @@ def groupe(client):
     db.close()
     return group
 
+@pytest.fixture
+def member_client(client, groupe):
+    db = TestingSession()
+    member = User(name="Member", email="member@test.com", hashed_password="pw")
+    db.add(member)
+    db.commit()
+
+    db.add(GroupUser(group_id=groupe.id, user_id=member.id, role=UserRole.STANDARD, nickname="Member"))
+    db.commit()
+    db.close()
+
+    app.dependency_overrides[get_current_user] = lambda: member
+    return client
+
 # GET : liste de groupes
 def test_list_groupes(client, groupe):
     res = client.get("/groupes/")
@@ -89,3 +103,8 @@ def test_groupe(client):
     assert res.status_code == 404, res.text
     assert res.json() == {"erreur": "Groupe Introuvable"}
     
+# membre supprime groupe
+def test_delete_membre(member_client, groupe):
+    res = member_client.delete(f"/groupes/{groupe.id}")
+    assert res.status_code == 400, res.text
+    assert res.json() == {"erreur": "C'est le proprétaire qui peut supprimer ce groupe."}
