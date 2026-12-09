@@ -185,8 +185,17 @@ def test_upd_role(client, groupe):
 # membre standard modifie
 def test_upd_membres(member_client, groupe):
     res = member_client.put(
-        f"/groupes/{groupe.id}/membres/999",
+        f"/groupes/{groupe.id}/membres/12",
         json={"role": "privileged"},
     )
     assert res.status_code == 403, res.text
     assert res.json() == {"erreur": "Action non autorisée. Seul le propriétaire peut modifier les rôles."}
+    
+# modifie membre non-existant
+def test_upd_membres_existant(client, groupe):
+    res = client.put(
+        f"/groupes/{groupe.id}/membres/15",
+        json={"role": "privileged"},
+    )
+    assert res.status_code == 404, res.text
+    assert res.json() == {"erreur": "Membre introuvable."}
