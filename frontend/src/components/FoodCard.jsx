@@ -1,4 +1,4 @@
-import { useState, } from "react";
+import { useState } from "react";
 import useNavigate from "react-router-dom";
 import "./FoodCard.css";
 
@@ -83,12 +83,16 @@ function FoodCard({ food, onSelect, onAdd, onDelete }) {
             {added ? "Ajouté" : "+ Ajouter au frigo"}
           </button>
         )}
-        {onDelete && (<button
-          type="button"
-          onClick={handleDelete}
-          disabled={deleted}>
-          {deleted ? navigate("/") : "Supprimer"}
-        </button>)}
+        {onDelete && (
+          <button
+            type="button"
+            className="food-delete"
+            onClick={handleDelete}
+            disabled={deleted}
+          >
+            {deleted ? navigate("/") : "Supprimer"}
+          </button>
+        )}
       </div>
     </article>
   );
