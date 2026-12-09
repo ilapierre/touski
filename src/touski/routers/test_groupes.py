@@ -140,3 +140,5 @@ def test_membre(client, groupe):
         json={"email" : "new@test.com", "nickname": "new", "role": "standard"},
     )
     assert res.status_code == 404, res.text
+    assert res.json() == {"erreur": f"Aucun utilisateur trouvé avec le courriel 'new@test.com'."}
+    
