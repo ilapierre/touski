@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import "./FoodCard.css";
 
 const macros = [
@@ -28,7 +29,7 @@ function FoodImage({ food }) {
 
 function FoodCard({ food, onSelect, onAdd }) {
   const [added, setAdded] = useState(false);
-
+  const navigate = useNavigate();
   async function handleAdd() {
     const ok = await onAdd(food);
     if (ok) {
@@ -73,6 +74,9 @@ function FoodCard({ food, onSelect, onAdd }) {
             {added ? "Ajouté" : "+ Ajouter au frigo"}
           </button>
         )}
+        <button type="button" onClick={navigate("/foodForm")}>
+          Modifier
+        </button>
       </div>
     </article>
   );
