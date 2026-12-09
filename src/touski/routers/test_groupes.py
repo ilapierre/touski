@@ -123,12 +123,12 @@ def test_list_membres(member_client, groupe):
 # POST : ajout membre 
 def test_add_membre(client, groupe):
     with TestingSession() as db:
-        db.add(User(name="Invited", email="invited@test.com", hashed_password="pw"))
+        db.add(User(name="new", email="new@test.com", hashed_password="pw"))
         db.commit()
 
     res = client.post(
         f"/groupes/{groupe.id}/membres",
-        json={"email": "invited@test.com", "nickname": "Inv", "role": "standard"},
+        json={"email": "new@test.com", "nickname": "new", "role": "standard"},
     )
     assert res.status_code == 201, res.text
-    as
+    assert res.json()["membre"]["email"] == "new@test.com"
