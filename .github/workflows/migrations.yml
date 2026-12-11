@@ -56,6 +56,8 @@ jobs:
           ENVIRONMENT=test
           DATABASE_URL=${{ matrix.database_url }}
           SECRET_KEY=ci-secret-key
+          GEMINI_API_KEY=test
+          GEMINI_MODEL=test
           EOF
           mkdir -p static/images static/uploads static/media
 

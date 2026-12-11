@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes } from "react-router";
 import TopBar from "./components/navigation/TopBar";
+import GenerateRecipe from "./components/GenerateRecipe";
 import Landing from "./pages/Landing";
 import Profil from "./pages/Profil";
 import Foods from "./pages/Foods";
@@ -10,6 +11,7 @@ import Groupes from "./pages/groupes";
 import FoodForm from "./pages/FoodForm";
 import Abonnement from "./pages/Abonnement";
 import Frigo from "./pages/Frigo";
+import GroupRecipes from "./pages/GroupRecipes";
 
 // Si pas connecté, on redirige vers la connexion
 function RouteProtegee({ children }) {
@@ -35,6 +37,14 @@ function App() {
             </RouteProtegee>
           }
         />
+        <Route
+          path="/group-recipes"
+          element={
+            <RouteProtegee>
+              <GroupRecipes />
+            </RouteProtegee>
+          }
+        />
         <Route path="/connexion" element={<Connexion />} />
         <Route path="/inscription" element={<Inscription />} />
         <Route
@@ -49,6 +59,7 @@ function App() {
         <Route path="/abonnement" element={<Abonnement />} />
         <Route path="/foodForm" element={<FoodForm />} />
       </Routes>
+      <GenerateRecipe />
     </>
   );
 }

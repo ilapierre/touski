@@ -278,8 +278,30 @@ function Profil() {
 
       <section className="profil-section profil-frigo">
         <h3>Mon frigo :</h3>
+        <p className="profil-subtitle">Tout ce qu'il vous reste sous la main</p>
         <Link to="/frigo" className="profil-frigo-carte">
+          <span className="profil-magnet profil-magnet-1" aria-hidden="true">
+            🥕
+          </span>
+          <span className="profil-magnet profil-magnet-2" aria-hidden="true">
+            🍅
+          </span>
+          <span className="profil-magnet profil-magnet-3" aria-hidden="true">
+            🧀
+          </span>
           Voir le contenu
+        </Link>
+      </section>
+
+      <section className="profil-section profil-group-recipes">
+        <h3>Mes recettes favorites :</h3>
+        <p className="profil-subtitle">Vos coups de cœur à refaire</p>
+        <Link to="/group-recipes" className="profil-group-recipes-card">
+          <span className="profil-group-recipes-heart" aria-hidden="true">
+            ♥
+          </span>
+          <span className="profil-group-recipes-lines" aria-hidden="true" />
+          Voir les recettes
         </Link>
       </section>
     </main>
