@@ -26,6 +26,7 @@ def headers_connecte():
     token = res.json()["access_token"]
     return {"Authorization": f"Bearer {token}"}
 
+# tests pour ajouter un aliment
 def creer_food(nom=None):
     foods = client.get(URL_FOODS).json()["foods"]
     assert foods, "Aucun aliment en BD : lance d'abord le scraper ou ajoute un aliment manuellement"
@@ -116,3 +117,26 @@ def test_upload_image_succes():
         data = res.json()
         assert "image_url" in data
         
+# tests pour modifier un aliment
+def test_modification_aliment_sans_token():
+    res = client.put(url_aliment(1), json={"name": "Mangue Modifiée"})
+    assert res.status_code == 401
+    
+def test_modification_aliment_avec_token():
+    headers = headers_connecte()
+    res = client.put(url_aliment(1), json={"name": "Banane Modifiée"}, headers=headers)
+    assert res.status_code == 200
+    data = res.json()
+    assert "message" in data
+    assert "Mis à jour avec succès" in data["message"]   
+    
+def test_modification_aliment_inexistant():
+    headers = headers_connecte()
+    res = client.put(url_aliment(9999), json={"name": "Pomme"}, headers=headers)
+    assert res.status_code == 404
+    assert "Non trouvé" in res.json()["detail"]
+
+def test_modification_aliment_donnees_invalides():
+    headers = headers_connecte()
+    res = client.put(url_aliment(1), json={"calories": "invalid"}, headers=headers)
+    assert res.status_code == 422
