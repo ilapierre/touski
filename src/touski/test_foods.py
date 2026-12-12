@@ -26,9 +26,8 @@ def headers_connecte():
     token = res.json()["access_token"]
     return {"Authorization": f"Bearer {token}"}
 
-# tests pour ajouter un aliment
 def creer_food(nom=None):
-    foods = client.get(URL_FOODS).json()["foods"]
+    foods = client.get(URL_LIST_FOODS).json()["foods"]
     assert foods, "Aucun aliment en BD : lance d'abord le scraper ou ajoute un aliment manuellement"
     if nom:
         food = next((f for f in foods if f["name"] == nom), None)
@@ -38,7 +37,6 @@ def creer_food(nom=None):
 
 def url_aliment(food_id):
     return f"{URL_UPDATE_FOOD.format(food_id=food_id)}"
-
 
 # tests pour ajout d'aliment
 def test_creation_aliment_sans_token():  
