@@ -27,7 +27,6 @@ def headers_connecte():
     return {"Authorization": f"Bearer {token}"}
 
 def creer_food(nom=None):
-    """Récupère un aliment déjà présent en base de données."""
     foods = client.get(URL_FOODS).json()["foods"]
     assert foods, "Aucun aliment en BD : lance d'abord le scraper ou ajoute un aliment manuellement"
     if nom:
@@ -37,7 +36,6 @@ def creer_food(nom=None):
     return foods[0]["id"], foods[0]["name"]
 
 def url_aliment(food_id):
-    """Retourne l'URL pour un aliment spécifique."""
     return f"{URL_UPDATE_FOOD.format(food_id=food_id)}"
 
 
@@ -104,14 +102,12 @@ def test_upload_image_trop_lourde():
     assert "Image trop lourde" in res.json()["detail"]
 
 def test_upload_image_aliment_inexistant():
-    """Test l'upload d'une image pour un aliment inexistant."""
     headers = headers_connecte()
     res = client.post(URL_UPLOAD_IMAGE.format(food_id=9999), files={"image": ("test.jpg", b"fake image")}, headers=headers)
     assert res.status_code == 404
     assert "Aliment non trouvé" in res.json()["detail"]
 
 def test_upload_image_succes():
-    """Test l'upload d'une image avec succès."""
     headers = headers_connecte()
     with patch("touski.routers.foods.store_image_bytes") as mock_store:
         mock_store.return_value = "static/images/test.jpg"
@@ -119,3 +115,4 @@ def test_upload_image_succes():
         assert res.status_code == 200
         data = res.json()
         assert "image_url" in data
+        
