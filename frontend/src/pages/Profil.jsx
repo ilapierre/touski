@@ -10,6 +10,7 @@ function Profil() {
   const [edition, setEdition] = useState(false);
   const [form, setForm] = useState({ name: "", email: "", password: "" });
   const [apercuPhoto, setApercuPhoto] = useState(null);
+  const [fichierPhoto, setFichierPhoto] = useState(null);
   const [erreur, setErreur] = useState("");
   const navigate = useNavigate();
 
@@ -28,6 +29,36 @@ function Profil() {
     chargerProfil();
   }, [navigate]);
 
+  const userId = user?.id;
+  useEffect(() => {
+    if (!userId) return;
+    async function chargerRestrictions() {
+      const res = await fetch(
+        `${API_URL}/restrictions/${userId}/restrictions`,
+        {
+          headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
+        },
+      );
+      if (res.ok) setRestrictions((await res.json()).restrictions);
+    }
+    chargerRestrictions();
+  }, [userId]);
+
+  const [groupes, setGroupes] = useState([]);
+
+  useEffect(() => {
+    async function chargerGroupes() {
+      const res = await fetch(`${API_URL}/groupes/`, {
+        headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
+      });
+      if (!res.ok) return;
+      const data = await res.json();
+      console.log("groupes :", data);
+      setGroupes(Array.isArray(data) ? data : (data.groupes ?? []));
+    }
+    chargerGroupes();
+  }, []);
+
   function ouvrirEdition() {
     setForm({ name: user.name, email: user.email, password: "" });
     setErreur("");
@@ -36,12 +67,14 @@ function Profil() {
 
   function annuler() {
     setApercuPhoto(null);
+    setFichierPhoto(null);
     setEdition(false);
   }
 
   function changerPhoto(e) {
     const fichier = e.target.files[0];
     if (fichier) {
+      setFichierPhoto(fichier);
       setApercuPhoto(URL.createObjectURL(fichier));
     }
   }
@@ -50,7 +83,6 @@ function Profil() {
     e.preventDefault();
     setErreur("");
 
-    // On n'envoie le mot de passe que s'il a été rempli
     const donnees = { name: form.name, email: form.email };
     if (form.password) {
       donnees.password = form.password;
@@ -80,7 +112,29 @@ function Profil() {
       return;
     }
 
-    setUser(await res.json());
+    let userMaj = await res.json();
+
+    if (fichierPhoto) {
+      const formData = new FormData();
+      formData.append("photo", fichierPhoto);
+
+      const resPhoto = await fetch(`${API_URL}/users/moi/photo`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
+        body: formData,
+      });
+
+      if (!resPhoto.ok) {
+        const data = await resPhoto.json().catch(() => ({}));
+        setErreur(data.detail || "Erreur lors de l'envoi de la photo");
+        return;
+      }
+      userMaj = await resPhoto.json();
+    }
+
+    setUser(userMaj);
+    setApercuPhoto(null);
+    setFichierPhoto(null);
     setEdition(false);
   }
 
@@ -137,7 +191,7 @@ function Profil() {
                 <input
                   type="password"
                   value={form.password}
-                  placeholder="Laisser vide pour ne pas changer"
+                  placeholder="Laisser vide pour ne pas changer (mot de passe)"
                   onChange={(e) =>
                     setForm({ ...form, password: e.target.value })
                   }
@@ -180,7 +234,15 @@ function Profil() {
 
       <section className="profil-section">
         <h3>Groupe :</h3>
-        <p className="profil-vide">Aucun groupe pour l'instant.</p>
+        {groupes.length > 0 ? (
+          groupes.map((groupe) => (
+            <Link key={groupe.id} to="/groupes" className="profil-groupe-carte">
+              {groupe.name}
+            </Link>
+          ))
+        ) : (
+          <p className="profil-vide">Aucun groupe pour l'instant.</p>
+        )}
       </section>
 
       <section className="profil-section profil-frigo">
