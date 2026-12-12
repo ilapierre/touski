@@ -138,3 +138,30 @@ def test_modification_aliment_donnees_invalides():
     headers = headers_connecte()
     res = client.put(url_aliment(1), json={"calories": "invalid"}, headers=headers)
     assert res.status_code == 422
+    
+# tests pour lister et obtenir aliments
+def test_lister_aliments():
+    res = client.get(URL_LIST_FOODS)
+    assert res.status_code == 200
+    data = res.json()
+    assert data["total"] >= 1
+    assert len(data["foods"]) >= 1
+
+def test_lister_aliments_avec_recherche():
+    res = client.get(URL_LIST_FOODS, params={"q": "Fraise"})
+    assert res.status_code == 200
+    data = res.json()
+    assert data["total"] >= 1
+    assert "Fraise" in data["foods"][0]["name"]
+
+def test_obtenir_aliment_par_id():
+    food_id, _ = creer_food()
+    res = client.get(url_aliment(food_id))
+    assert res.status_code == 200
+    data = res.json()
+    assert data["food"]["id"] == food_id
+
+def test_obtenir_aliment_inexistant():
+    res = client.get(url_aliment(9999))
+    assert res.status_code == 404
+    assert "Food not found" in res.json()["detail"]
