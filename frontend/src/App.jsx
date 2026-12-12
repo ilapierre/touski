@@ -2,8 +2,8 @@ import { Navigate, Route, Routes } from "react-router";
 import TopBar from "./components/navigation/TopBar";
 import Landing from "./pages/Landing";
 import Profil from "./pages/Profil";
-import Foods from "./pages/Foods";
-import Recipes from "./pages/Recipes";
+import Foods from './pages/Foods'
+import Recipes from './pages/Recipes'
 import Connexion from "./pages/Connexion";
 import Inscription from "./pages/Inscription";
 import Groupes from "./pages/groupes";
@@ -45,7 +45,7 @@ function App() {
             </RouteProtegee>
           }
         />
-        <Route path="/groupes" element={<Groupes />} />
+        <Route path="/groupes" element={<Groupes/>}/>
         <Route path="/abonnement" element={<Abonnement />} />
         <Route path="/foodForm" element={<FoodForm />} />
       </Routes>

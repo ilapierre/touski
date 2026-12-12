@@ -75,18 +75,6 @@ function Foods() {
     return res.ok;
   }
 
-  const changeExcluded = (update) => {
-    setLoading(true)
-    setError(null)
-    setPage(0)
-    setExcluded(update)
-  }
-
-  const toggleRestriction = (key) =>
-    changeExcluded((current) =>
-      current.includes(key) ? current.filter((k) => k !== key) : [...current, key],
-    )
-
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE))
 
   const pagination = (
@@ -126,12 +114,6 @@ function Foods() {
         />
         <button type="submit">Rechercher</button>
       </form>
-      <RestrictionFilter
-        excluded={excluded}
-        onToggle={toggleRestriction}
-        onSelect={changeExcluded}
-        onReset={() => changeExcluded([])}
-      />
       {loading && <p className="status">Chargement…</p>}
       {error && (
         <p className="status error">
