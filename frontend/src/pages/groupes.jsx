@@ -62,8 +62,20 @@ export default function Groupes({ groupeId = 1 }) {
           membresRes.status === 404
         ) {
           localStorage.removeItem("activeGroupId");
-          setGroupeIdAct(null);
           setMembres([]);
+
+          // Groupe invalide: on prend le premier dont on est membre
+          let ownGroupId = null;
+          if (membresRes.status !== 401) {
+            const groupsRes = await fetch(`/api/groupes/`, {
+              headers: { Authorization: `Bearer ${token}` },
+            });
+            if (groupsRes.ok) {
+              const groups = await groupsRes.json();
+              ownGroupId = groups.find((g) => g.id !== groupeIdAct)?.id ?? null;
+            }
+          }
+          setGroupeIdAct(ownGroupId);
           setLoading(false);
           return;
         }

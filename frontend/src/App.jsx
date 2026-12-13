@@ -58,6 +58,7 @@ function App() {
         <Route path="/groupes" element={<Groupes />} />
         <Route path="/abonnement" element={<Abonnement />} />
         <Route path="/foodForm" element={<FoodForm />} />
+        <Route path="/foodForm/:alimentId" element={<FoodForm />} />
       </Routes>
       <GenerateRecipe />
     </>

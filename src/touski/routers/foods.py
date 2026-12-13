@@ -164,41 +164,42 @@ async def upload_food_image(
 @router.put("/{food_id}")
 def update_food(
     food_id: int,
-    data : AddFood,
+    data: AddFood,
+    request: Request,
     db: Session = Depends(get_session_dependency),
     current_user: User = Depends(get_current_user),
 ):
- if "update_food" not in current_user.get("permissions", []):
-       raise HTTPException(
-           status_code=403,
-           detail="Vous n'avez pas la permission de modifier un aliment."
-           )
- try:
-     db_food = db.query(Food).filter(Food.id == food_id).first()
-     if not db_food:
-         raise HTTPException(
-             status_code=status.HTTP_404_NOT_FOUND,
-              detail=f"Aliment avec l'ID {food_id} non trouvé."
-            )
-     update_food = data.dict(exclude_unset=True)
-     for key, value in update_food.items():
-          setattr(db_food, key, value)
+    if not current_user.is_admin:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Vous n'avez pas la permission de modifier un aliment.",
+        )
 
-     db.commit()
-     db.refresh(db_food)
+    food = db.get(Food, food_id)
+    if not food:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Aliment avec l'ID {food_id} non trouvé.",
+        )
 
-     return {
-        "message": f"Aliment {food_id} mis à jour avec succès !",
-        "data": db_food
+    # Les champs du formulaire n'ont pas les mêmes noms que les colonnes
+    columns = {
+        "name": "name",
+        "calories": "kcal",
+        "fat": "fat",
+        "proteines": "proteins",
+        "carbohydrates": "carbohydrates",
     }
- except HTTPException:
-    raise
- except Exception as e:
-    db.rollback()
-    raise HTTPException(
-     status_code=status.HTTP_400_BAD_REQUEST,
-      detail=f"Erreur lors de la modification de l'aliment : {str(e)}"
-    )
+    for field in data.model_fields_set & columns.keys():
+        setattr(food, columns[field], getattr(data, field))
+
+    db.commit()
+    db.refresh(food)
+    return {
+        "message": f"Aliment {food_id} mis à jour avec succès !",
+        "data": food_out(food, str(request.base_url)),
+    }
+
 
 # DELETE Suppression d'un aliment
 @router.delete("/{food_id}")

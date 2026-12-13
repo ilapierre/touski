@@ -94,3 +94,12 @@
 .btn_cancel:hover {
   background-color: #f83b3b;
 }
+
+.control img {
+  display: block;
+  max-width: 100%;
+  max-height: 200px;
+  margin-top: 0.75rem;
+  object-fit: contain;
+  border-radius: 8px;
+}

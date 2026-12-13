@@ -77,7 +77,7 @@ function FoodCard({ food, onSelect, onAdd }) {
         <button
           type="button"
           className="food-edit"
-          onClick={() => navigate("/foodForm")}
+          onClick={() => navigate(`/foodForm/${food.id}`)}
         >
           Modifier
         </button>

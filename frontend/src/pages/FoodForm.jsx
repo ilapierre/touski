@@ -8,29 +8,17 @@ const API_URL = "/api";
 const FoodForm = () => {
   const { alimentId } = useParams();
 
-  const [formData, setFormData] = useState(() => {
-    if (alimentId) {
-      const storedFoods = JSON.parse(localStorage.getItem("aliments")) || [];
-      const foodToEdit = storedFoods.find(
-        (aliment) => aliment.id === alimentId,
-      );
-      if (foodToEdit) {
-        return foodToEdit;
-      }
-    }
-    return {
-      nom: "",
-      image_url: "",
-      calories: "0",
-      gras: "0",
-      proteines: "0",
-      glucides: "0",
-    };
+  const [formData, setFormData] = useState({
+    nom: "",
+    image_url: "",
+    calories: "0",
+    gras: "0",
+    proteines: "0",
+    glucides: "0",
   });
   const [error, setError] = useState({});
   const [message, setMessage] = useState("");
   const [isLoading, setIsLoading] = useState(false);
-  const [currentUserEmail, setCurrentUserEmail] = useState("");
   const navigate = useNavigate();
   const token = localStorage.getItem("token");
   const isLoggedIn = !!token;
@@ -46,24 +34,44 @@ const FoodForm = () => {
       document.title = "Ajouter un aliment";
     }
 
-    const fetchData = async () => {
+  }, [alimentId, formData.nom]);
+
+  // Modification: on pré-remplit le formulaire avec l'aliment choisi
+  useEffect(() => {
+    if (!alimentId) return;
+
+    const controller = new AbortController();
+    const chargerAliment = async () => {
+      setIsLoading(true);
       try {
-        setIsLoading(true);
-        const userResponse = await fetch("/api/auth/moi", {
-          headers: { Authorization: `Bearer ${token}` }
+        const res = await fetch(`${API_URL}/foods/${alimentId}`, {
+          signal: controller.signal,
         });
-        if (userResponse.ok) {
-          const userData = await userResponse.json();
-          setCurrentUserEmail(userData.email);
+        if (!res.ok) {
+          setError("Aliment introuvable.");
+          return;
         }
-      } catch (error) {
-        setError("Erreur lors de la connexion au serveur. Veuillez réessayer.")
+        const { food } = await res.json();
+        setFormData({
+          nom: food.name ?? "",
+          image_url: food.image_url ?? "",
+          calories: String(food.kcal ?? 0),
+          gras: String(food.fat ?? 0),
+          proteines: String(food.proteins ?? 0),
+          glucides: String(food.carbohydrates ?? 0),
+        });
+      } catch (err) {
+        if (err.name !== "AbortError") {
+          setError("Erreur lors de la connexion au serveur. Veuillez réessayer.");
+        }
       } finally {
         setIsLoading(false);
       }
     };
-    fetchData();
-  }, [alimentId, formData.nom, navigate, isLoggedIn, token]);
+    chargerAliment();
+
+    return () => controller.abort();
+  }, [alimentId]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -112,68 +120,52 @@ const donnees = {name: formData.nom, calories: Number(formData.calories), fat: N
       return;
     }
 
-    let storedFoods = JSON.parse(localStorage.getItem("aliments")) || [];
-    if (alimentId) {
-      try {
-        const res = await fetch(`${API_URL}/foods/${alimentId}`, {
-          method: "PUT",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
-          },
-          body: JSON.stringify(formData),
-        });
-        const data = await res.json();
-        if (res.ok) {
-          storedFoods((prevFoods) =>
-            prevFoods.map((aliment) =>
-              aliment.id === alimentId ? data : aliment,
-            ),
-          );
-          setMessage(`Aliment "${formData.nom}" modifié avec succès !`);
-        } else {
-          setError(data.error || "Erreur ! L'aliment n'a pu être modifié.");
-        }
-      } catch (error) {
-        setError("Erreur lors de la connexion au serveur. Veuillez réessayer.");
-      } finally {
-        setIsLoading(false);
-      }
-    } else {
-      try {
-        const res = await fetch(`${API_URL}/foods/addFood`, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
-          },
+    const authHeaders = { Authorization: `Bearer ${token}` };
+
+    try {
+      const res = await fetch(
+        alimentId ? `${API_URL}/foods/${alimentId}` : `${API_URL}/foods/addFood`,
+        {
+          method: alimentId ? "PUT" : "POST",
+          headers: { "Content-Type": "application/json", ...authHeaders },
           body: JSON.stringify(donnees),
-        });
-        const data = await res.json();
-        if (res.ok) {
-          if (fichierImage) {
-            const body = new FormData();
-            body.append("image", fichierImage);
-            const resImage = await fetch(`${API_URL}/foods/${data.data.id}/image`, {
-              method: "POST",
-              headers: { Authorization: `Bearer ${token}` },
-              body,
-            });
-            if (!resImage.ok) {
-              const dataImage = await resImage.json().catch(() => ({}));
-              setError(dataImage.detail || "Aliment ajouté, mais l'envoi de l'image a échoué.");
-              return;
-            }
-          }
-          setMessage(`Aliment "${formData.nom}" ajouté avec succès !`);
-        } else {
-          setError(data.detail || "Erreur ! L'aliment n'a pas pu être ajouté.");
-        }
-      } catch (error) {
-        setError("Erreur lors de la connexion au serveur. Veuillez réessayer.");
-      } finally {
-        setIsLoading(false);
+        },
+      );
+      const data = await res.json();
+      if (!res.ok) {
+        setError(
+          data.detail ||
+            (alimentId
+              ? "Erreur ! L'aliment n'a pu être modifié."
+              : "Erreur ! L'aliment n'a pas pu être ajouté."),
+        );
+        return;
       }
+
+      if (fichierImage) {
+        const body = new FormData();
+        body.append("image", fichierImage);
+        const resImage = await fetch(`${API_URL}/foods/${data.data.id}/image`, {
+          method: "POST",
+          headers: authHeaders,
+          body,
+        });
+        if (!resImage.ok) {
+          const dataImage = await resImage.json().catch(() => ({}));
+          setError(
+            dataImage.detail ||
+              "Aliment enregistré, mais l'envoi de l'image a échoué.",
+          );
+          return;
+        }
+      }
+      setMessage(
+        `Aliment "${formData.nom}" ${alimentId ? "modifié" : "ajouté"} avec succès !`,
+      );
+    } catch {
+      setError("Erreur lors de la connexion au serveur. Veuillez réessayer.");
+    } finally {
+      setIsLoading(false);
     }
   };
   return (
@@ -200,7 +192,9 @@ const donnees = {name: formData.nom, calories: Number(formData.calories), fat: N
             type="file"
             name="food_image"
             onChange={handleChange}
-          /> {fichier && <img src={fichier}/>}
+          /> {(fichier || formData.image_url) && (
+            <img src={fichier || formData.image_url} alt="" />
+          )}
         </div>
 
         <div className="control">
@@ -253,7 +247,7 @@ const donnees = {name: formData.nom, calories: Number(formData.calories), fat: N
         {typeof error === "string" && <span className="error">{error}</span>}
 
         <div className="btn_actions">
-          <button type="submit" className="btn_submit">
+          <button type="submit" className="btn_submit" disabled={isLoading}>
             Enregistrer
           </button>
           <button type="button" className="btn_cancel" onClick={() => navigate("/")}>
