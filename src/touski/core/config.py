@@ -21,7 +21,7 @@ SECRET_KEY = get_key(env_file, "SECRET_KEY")
 GEMINI_API_KEY = get_key(env_file, "GEMINI_API_KEY")
 GEMINI_MODEL = get_key(env_file, "GEMINI_MODEL")
 
-if [var for var in [ENVIRONMENT, DATABASE_URL, SECRET_KEY, GEMINI_API_KEY] if var is None]:
+if [var for var in [ENVIRONMENT, DATABASE_URL, SECRET_KEY, GEMINI_API_KEY, GEMINI_MODEL] if var is None]:
     # TODO: Remplacer par un Logger
     print("[ERREUR] Variable(s) d'environnement manquantes")
     sys.exit(1)

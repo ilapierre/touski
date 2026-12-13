@@ -60,15 +60,30 @@ def _parse(text: str) -> Recipe:
     if isinstance(data, dict) and "error" in data:
         raise OffTopicError(data["error"])
 
-    instructions = "\n".join(data["instructions"])
+    # Le modèle peut renvoyer un JSON valide mais d'une autre forme: on le traite comme invalide
+    if not isinstance(data, dict):
+        raise ValueError("La réponse n'est pas un objet JSON")
+    name = data.get("name")
+    steps = data.get("instructions")
+    ingredients = data.get("ingredients")
+    if not isinstance(name, str) or not name.strip():
+        raise ValueError("Nom de recette manquant")
+    if not isinstance(steps, list) or not all(isinstance(step, str) for step in steps):
+        raise ValueError("Instructions invalides")
+    if not isinstance(ingredients, list) or not all(
+        isinstance(i, dict) and isinstance(i.get("name"), str) and i["name"].strip()
+        for i in ingredients
+    ):
+        raise ValueError("Ingrédients invalides")
+    image_url = data.get("image_url")
 
     return Recipe(
-        name=data["name"],
+        name=name,
         is_ai=True,
         source="Gemini",
-        image_url=data["image_url"],
-        instructions=instructions,
-        ingredients=data["ingredients"],
+        image_url=image_url if isinstance(image_url, str) else None,
+        instructions="\n".join(steps),
+        ingredients=ingredients,
     )
 
 
@@ -101,7 +116,7 @@ def generate_recipe(
             return _parse(response.text or "")
         except OffTopicError:
             raise
-        except (json.JSONDecodeError, ValidationError) as e:
+        except (ValueError, ValidationError) as e:  # JSONDecodeError hérite de ValueError
             last_error = e
 
     raise RecipeGenerationError("Réponse invalide du modèle") from last_error

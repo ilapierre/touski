@@ -10,10 +10,14 @@ const toParagraphs = (text) =>
 
 function RecipeModal({ recipe, onClose, action, footer }) {
   const dialogRef = useRef(null)
-  const [failed, setFailed] = useState(false)
+  // Liés à la recette affichée: la modale reste ouverte quand on régénère une recette IA
+  const [failedImage, setFailedImage] = useState(null)
+  const failed = failedImage === recipe.image_url
   const ingredients = recipe.ingredients ?? []
   const token = localStorage.getItem('token')
-  const [matches, setMatches] = useState(recipe.matches ?? []) // aliment du frigo par ingrédient, ou null
+  const [fetched, setFetched] = useState({ id: null, matches: [] })
+  // aliment du frigo par ingrédient, ou null
+  const matches = recipe.matches ?? (fetched.id === recipe.id ? fetched.matches : [])
   const owned = matches.filter(Boolean).length
   const paragraphs = toParagraphs(recipe.instructions)
 
@@ -26,7 +30,7 @@ function RecipeModal({ recipe, onClose, action, footer }) {
     if (!token || !recipe.id || recipe.matches) return
     fetch(`/api/recipes/${recipe.id}/pantry`, { headers: { Authorization: `Bearer ${token}` } })
       .then((res) => (res.ok ? res.json() : { matches: [] }))
-      .then((data) => setMatches(data.matches))
+      .then((data) => setFetched({ id: recipe.id, matches: data.matches ?? [] }))
       .catch(() => {})
   }, [recipe.id, recipe.matches, token])
 
@@ -49,7 +53,7 @@ function RecipeModal({ recipe, onClose, action, footer }) {
 
       <div className="modal-image">
         {recipe.image_url && !failed ? (
-          <img src={recipe.image_url} alt={recipe.name} onError={() => setFailed(true)} />
+          <img src={recipe.image_url} alt={recipe.name} onError={() => setFailedImage(recipe.image_url)} />
         ) : (
           <span aria-hidden="true">{recipe.name?.charAt(0).toUpperCase()}</span>
         )}

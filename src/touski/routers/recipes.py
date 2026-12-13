@@ -17,7 +17,7 @@ from touski.services.ai_service import (
 from touski.services.pantry_service import fridge_foods, match_ingredients
 from touski.services.recipe_service import fetch_mealdb_recipes
 from touski.services.restriction_service import user_restrictions
-from touski.services.static_service import store_image_from_url, with_image_url
+from touski.services.static_service import store_untrusted_image_from_url, with_image_url
 
 router = APIRouter(prefix="/recipes", tags=["recipes"])
 
@@ -134,11 +134,16 @@ class GenAIRequest(BaseModel):
     request: str = Field(min_length=1, max_length=500)
 
 
+class GenAIIngredient(BaseModel):
+    name: str = Field(min_length=1, max_length=255)
+    measure: str | None = Field(default=None, max_length=255)
+
+
 class GenAIRecipe(BaseModel):
-    name: str = Field(max_length=255)
+    name: str = Field(min_length=1, max_length=255)
     image_url: str | None = None
     instructions: str
-    ingredients: list[dict]
+    ingredients: list[GenAIIngredient]
 
 
 # POST Génère une recette par l'IA sans l'enregistrer (abonnés seulement)
@@ -195,7 +200,7 @@ def add_recipe_ai(
     image = None
     if body.image_url:
         try:
-            image = store_image_from_url(body.image_url, "ai")
+            image = store_untrusted_image_from_url(body.image_url, "ai")
         except Exception:
             pass  # la recette est ajoutée sans image
 
@@ -205,7 +210,7 @@ def add_recipe_ai(
         source="Gemini",
         image_url=image,
         instructions=body.instructions,
-        ingredients=body.ingredients,
+        ingredients=[i.model_dump() for i in body.ingredients],
     )
     session.add(recipe)
     session.flush()

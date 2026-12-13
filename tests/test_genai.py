@@ -64,7 +64,7 @@ def test_genai_maps_model_errors(env, ai, error, status):
 # ------ Ajout ------ #
 def test_add_saves_the_recipe_and_favorites_it(env, monkeypatch):
     subscribe(env)
-    monkeypatch.setattr("touski.routers.recipes.store_image_from_url", lambda url, folder: "ai/x.jpg")
+    monkeypatch.setattr("touski.routers.recipes.store_untrusted_image_from_url", lambda url, folder: "ai/x.jpg")
     assert env.client.post("/recipes/genai/add", json=BODY).status_code == 201
 
     with env.Session() as db:
@@ -79,7 +79,7 @@ def test_add_without_image_still_works_when_the_download_fails(env, monkeypatch)
     def fail(url, folder):
         raise OSError
 
-    monkeypatch.setattr("touski.routers.recipes.store_image_from_url", fail)
+    monkeypatch.setattr("touski.routers.recipes.store_untrusted_image_from_url", fail)
     assert env.client.post("/recipes/genai/add", json=BODY).status_code == 201
     with env.Session() as db:
         assert db.query(Recipe).one().image_url is None

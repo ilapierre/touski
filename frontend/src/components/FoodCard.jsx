@@ -74,7 +74,7 @@ function FoodCard({ food, onSelect, onAdd }) {
             {added ? "Ajouté" : "+ Ajouter au frigo"}
           </button>
         )}
-        <button type="button" onClick={navigate("/foodForm")}>
+        <button type="button" onClick={() => navigate("/foodForm")}>
           Modifier
         </button>
       </div>
