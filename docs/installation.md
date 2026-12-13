@@ -24,6 +24,8 @@ cp .env.template .env
 | `ENVIRONMENT` | Nom de l'environnement (`prod`, `dev` ou `test`) |
 | `DATABASE_URL` | URL de connexion à la base de données |
 | `SECRET_KEY` | Clé secrète |
+| `GEMINI_API_KEY` | Clé de l'API Gemini (génération de recettes) |
+| `GEMINI_MODEL` | Modèle Gemini utilisé (ex. `gemini-2.5-flash`) |
 
 Touski utilise MySQL pour la production ou SQLite pour le développement. La variable d'environnement `ENVIRONMENT` dicte le dialecte de BD utilisé.
 ```bash
@@ -44,7 +46,14 @@ uv sync
 make migrate
 ```
 
-5. Lancer le backend:
+5. Ajouter des aliments (optionnel). Alternative simple au [scraper]({{ site.baseurl }}{% link scraper.md %}), sans fichier à télécharger: le script récupère les images et les macros sur Open Food Facts.
+```bash
+uv run python scripts/seed_foods.py                # liste d'aliments courants
+uv run python scripts/seed_foods.py butter eggs    # aliments au choix (en anglais)
+uv run python scripts/seed_foods.py --group 1      # les ajoute aussi au frigo du groupe 1
+```
+
+6. Lancer le backend:
 ```bash
 make run-app
 ```

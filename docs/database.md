@@ -31,8 +31,8 @@ Toutes les tables héritent de `Base` (`src/touski/db/database.py`) et ont donc:
 | `foods` | Aliments (nom, valeurs nutritives en JSON) |
 | `groups_foods` | Aliments d'un groupe, avec la date d'expiration `expires_at` (nullable) |
 | `recipes` | Recettes (nom, `is_ai`, source) |
-| `groups_recipes` | Recettes d'un groupe |
-| `recipes_foods` | Ingrédients d'une recette (quantité et unité) |
+| `groups_recipes` | Recettes enregistrées (favoris) d'un groupe |
+| `recipes_foods` | Ingrédients d'une recette (quantité et unité). Non utilisée : les ingrédients sont dans `recipes.ingredients` (JSON) |
 | `subscriptions` | Abonnement d'un groupe (statut : `active`, `cancelled`, `expired`, et `ends_at`) |
 | `payments` | Paiements d'un utilisateur pour un abonnement (montant, statut : `pending`, `paid`, `failed`) |
 | `users_restrictions` | Restrictions alimentaires d'un utilisateur (aliment et note) |
