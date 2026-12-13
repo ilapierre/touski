@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import RecipeCard from '../components/RecipeCard'
 import RecipeModal from '../components/RecipeModal'
-import RestrictionFilter from '../components/RestrictionFilter'
 import './Recipes.css'
 
 const PAGE_SIZE = 24
