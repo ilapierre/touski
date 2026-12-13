@@ -47,10 +47,13 @@ DATABASE_URL="sqlite:///touski.db"
 uv sync
 ```
 
-4. Créer les tables:
+4. Créer les tables (migrations). Cette étape est obligatoire: sans elle, la base est vide et le backend échoue (`no such table`):
 ```bash
 uv run alembic upgrade head
 ```
+
+> [!NOTE]  
+> À refaire après chaque `git pull` qui ajoute une migration dans `alembic/versions/`.
 
 5. Ajouter des aliments (optionnel). Alternative simple au [scraper]({{ site.baseurl }}{% link scraper.md %}), sans fichier à télécharger: le script récupère les images et les macros sur Open Food Facts.
 ```bash
@@ -87,8 +90,8 @@ Un `Makefile` à la racine du projet regroupe ces commandes en raccourcis. Make 
 | Commande | Équivalent |
 |---|---|
 | `make migrate` | `uv run alembic upgrade head` |
-| `make run-app` | `uv sync && uv run fastapi run src/touski/main.py --port 8080` |
-| `make run-dev` | `uv sync && uv run fastapi dev src/touski/main.py --port 8080` |
+| `make run-app` | `uv sync && uv run alembic upgrade head && uv run fastapi run src/touski/main.py --port 8080` |
+| `make run-dev` | `uv sync && uv run alembic upgrade head && uv run fastapi dev src/touski/main.py --port 8080` |
 | `make run-frontend` | `cd frontend && npm install && npm run dev` |
 | `make makemigrations` | `uv run alembic revision --autogenerate` |
 | `make downgrade` | `uv run alembic downgrade -1` |
