@@ -1,6 +1,6 @@
 from io import BytesIO
 import uuid
-from wsgiref import headers
+
 
 from fastapi.testclient import TestClient
 from touski.main import app
@@ -64,20 +64,25 @@ def test_creation_aliment_avec_token():
     assert "Aliment créé avec succès" in data["message"]
     
 def test_creation_aliment_avec_image():
-     headers = headers_connecte()
-image_data = BytesIO(b"fake image data")
-image_data.name = "test.jpg"
-files = {"image_url": ("test.jpg", image_data, "image/jpeg")}
+    headers = headers_connecte()
+    image_data = BytesIO(b"fake image data")
+    image_data.name = "test.jpg"
+    files = {"image_url": ("test.jpg", image_data, "image/jpeg")}
 
-with patch("touski.routers.foods.store_image_bytes") as mock_store:
+    with patch("touski.routers.foods.store_image_bytes") as mock_store:
         mock_store.return_value = "static/images/test.jpg"
-        res = client.post(URL_ADD_FOOD, data={
-             "name": "Fraise",
-                        "calories": 58,
-                        "fat": 0,
-                        "proteines": 0.7,
-                        "carbohydrates": 0,
-                },files=files, headers=headers)
+        res = client.post(
+            URL_ADD_FOOD,
+            data={
+                "name": "Fraise",
+                "calories": 58,
+                "fat": 0,
+                "proteines": 0.7,
+                "carbohydrates": 0,
+            },
+            files=files,
+            headers=headers,
+        )
         assert res.status_code == 201
         data = res.json()
         assert "data" in data
