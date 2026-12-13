@@ -1,7 +1,12 @@
 import uuid
 
+import pytest
 from fastapi.testclient import TestClient
+
+import touski.models  # noqa: F401  (enregistre tous les modèles sur Base.metadata)
+from touski.db.database import Base, engine, get_session
 from touski.main import app
+from touski.models.foods import Food
 
 client = TestClient(app)
 
@@ -13,22 +18,46 @@ URL_FRIGO = "/frigo/"
 MDPTEST = "12345678"
 
 
+@pytest.fixture(scope="module", autouse=True)
+def demarrer_app():
+    # main.py ne crée pas les tables : on crée celles qui manquent dans la BD
+    # (sans effet sur celles qui existent déjà)
+    Base.metadata.create_all(bind=engine)
+    with client:
+        yield
+
+
 def headers_connecte():
     # crée un user unique, le connecte et retourne le header avec le token
     email = f"test_{uuid.uuid4().hex[:8]}@test.com"
-    client.post(URL_INSCRIPTION, json={"name": "Testeur", "email": email, "password": MDPTEST})
+    res = client.post(URL_INSCRIPTION, json={"name": "Testeur", "email": email, "password": MDPTEST})
+    assert res.status_code == 201, f"Inscription échouée : {res.status_code} {res.text}"
     # la connexion utilise OAuth2PasswordRequestForm : formulaire avec "username"
     res = client.post(URL_CONNEXION, data={"username": email, "password": MDPTEST})
-    token = res.json()["access_token"]
-    return {"Authorization": f"Bearer {token}"}
+    assert res.status_code == 200, f"Connexion échouée : {res.status_code} {res.text}"
+    return {"Authorization": f"Bearer {res.json()['access_token']}"}
+
+
+def _creer_food_en_bd():
+    # insère un aliment de test directement en BD (sans dépendre du scraper)
+    # seul "name" est obligatoire dans le modèle Food
+    with get_session() as db:
+        food = Food(name=f"Aliment test {uuid.uuid4().hex[:8]}")
+        db.add(food)
+        db.flush()  # génère food.id ; le commit est fait à la sortie du with
+        return food.id, food.name
 
 
 def creer_food(nom=None):
-    # prend un aliment déjà présent en BD (ex. importé par le scraper)
+    # utilise un aliment déjà présent en BD (ex. importé par le scraper)
     # GET /foods/ renvoie {"limit", "offset", "total", "foods": [...]}
-    foods = client.get(URL_FOODS).json()["foods"]
-    assert foods, "Aucun aliment en BD : lance d'abord le scraper"
-    return foods[0]["id"], foods[0]["name"]
+    res = client.get(URL_FOODS)
+    if res.status_code == 200:
+        foods = res.json().get("foods", [])
+        if foods:
+            return foods[0]["id"], foods[0]["name"]
+    # BD vide (scraper pas lancé) : on crée un aliment de test
+    return _creer_food_en_bd()
 
 
 def url_aliment(frigo_id):
@@ -44,7 +73,7 @@ def test_ajout_aliment():
     headers = headers_connecte()
     food_id, _ = creer_food()
     res = ajouter_aliment(headers, food_id)
-    assert res.status_code == 201
+    assert res.status_code == 201, res.text
     assert res.json()["quantity"] == 3
     assert "frigo_id" in res.json()
 
@@ -55,7 +84,7 @@ def test_ajout_aliment_apparait_dans_frigo():
     ajouter_aliment(headers, food_id, 1)
 
     res = client.get(URL_FRIGO, headers=headers)
-    assert res.status_code == 200
+    assert res.status_code == 200, res.text
     noms = [aliment["name"] for aliment in res.json()]
     assert nom in noms
 
@@ -113,7 +142,7 @@ def test_modifier_quantite():
     frigo_id = ajouter_aliment(headers, food_id, 12).json()["frigo_id"]
 
     res = client.patch(url_aliment(frigo_id), json={"quantity": 6}, headers=headers)
-    assert res.status_code == 200
+    assert res.status_code == 200, res.text
     assert res.json()["quantity"] == 6
 
 
