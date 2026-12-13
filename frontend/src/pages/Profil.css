@@ -188,7 +188,6 @@
 
 /* ===== Mon frigo ===== */
 .profil-frigo {
-  grid-column: 1 / -1;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -207,7 +206,7 @@
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  width: 9rem;
+  width: 10rem;
   height: 13rem;
   padding-bottom: 1.2rem;
   box-sizing: border-box;
@@ -254,6 +253,60 @@
   box-shadow: 0 12px 24px rgba(0, 0, 0, 0.12);
   border-color: #7fc47f;
 }
+
+.profil-group-recipes {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: linear-gradient(180deg, #fff8f3 0%, #fdeee4 100%);
+  border-color: #f2d9c8;
+}
+
+.profil-group-recipes h3 {
+  border-left: none;
+  padding-left: 0;
+}
+
+.profil-group-recipes-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.6rem;
+  width: 10rem;
+  height: 13rem;
+  padding-bottom: 1.2rem;
+  box-sizing: border-box;
+  border: 3px solid #e8c2a8;
+  border-left-width: 12px;
+  border-radius: 6px 16px 16px 6px;
+  background: linear-gradient(180deg, #ffffff 0%, #fdf3ec 100%);
+  color: #1f5f3f;
+  font-weight: 700;
+  font-size: 0.9rem;
+  text-decoration: none;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
+  transition:
+    transform 0.2s,
+    box-shadow 0.2s,
+    border-color 0.2s;
+}
+
+.profil-group-recipes-heart {
+  position: absolute;
+  top: 24%;
+  font-size: 2.2rem;
+  line-height: 1;
+  color: #e5736a;
+}
+
+.profil-group-recipes-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.12);
+  border-color: #7fc47f;
+}
+
 .profil-groupe-carte {
   display: block;
   padding: 0.75rem 1rem;
@@ -293,4 +346,96 @@
   .profil-infos h2 {
     font-size: 1.5rem;
   }
+}
+
+.profil-subtitle {
+  margin: -0.4rem 0 1rem;
+  font-size: 0.85rem;
+  font-style: italic;
+  color: #6a7b84;
+  text-align: center;
+}
+
+.profil-frigo,
+.profil-group-recipes {
+  background-image:
+    radial-gradient(rgba(255, 255, 255, 0.7) 1.5px, transparent 1.5px),
+    linear-gradient(180deg, var(--card-top) 0%, var(--card-bottom) 100%);
+  background-size:
+    18px 18px,
+    100% 100%;
+}
+.profil-frigo {
+  --card-top: #f3f9fc;
+  --card-bottom: #e1eff6;
+}
+.profil-group-recipes {
+  --card-top: #fff8f3;
+  --card-bottom: #fbe6d6;
+}
+
+.profil-magnet {
+  position: absolute;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  font-size: 1.1rem;
+  background: #fff;
+  border-radius: 50%;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.18);
+  transition: transform 0.25s;
+}
+.profil-magnet-1 {
+  top: 7%;
+  left: 10px;
+  transform: rotate(-12deg);
+}
+.profil-magnet-2 {
+  top: 40%;
+  left: 14px;
+  transform: rotate(8deg);
+}
+.profil-magnet-3 {
+  top: 56%;
+  left: 40px;
+  transform: rotate(-6deg);
+}
+.profil-frigo-carte:hover .profil-magnet-1 {
+  transform: rotate(10deg) scale(1.15);
+}
+.profil-frigo-carte:hover .profil-magnet-2 {
+  transform: rotate(-12deg) scale(1.15);
+}
+.profil-frigo-carte:hover .profil-magnet-3 {
+  transform: rotate(10deg) scale(1.15);
+}
+
+.profil-group-recipes-lines {
+  position: absolute;
+  top: 52%;
+  left: 20px;
+  right: 20px;
+  height: 22px;
+  background:
+    linear-gradient(#ecd3c1, #ecd3c1) top / 100% 3px no-repeat,
+    linear-gradient(#ecd3c1, #ecd3c1) center / 70% 3px no-repeat,
+    linear-gradient(#ecd3c1, #ecd3c1) bottom / 85% 3px no-repeat;
+}
+.profil-group-recipes-card::after {
+  content: "";
+  position: absolute;
+  top: -3px;
+  right: 18px;
+  width: 14px;
+  height: 34px;
+  background: #e5736a;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%);
+}
+.profil-group-recipes-heart {
+  transition: transform 0.25s;
+}
+.profil-group-recipes-card:hover .profil-group-recipes-heart {
+  transform: scale(1.2) rotate(-6deg);
 }

@@ -11,30 +11,39 @@ from touski.models.groups_users import GroupUser
 #ROUTE ABONNEMENT IA
 router = APIRouter(prefix="/abonnements", tags=["abonnements"])
  
-#état de l'abonnement de l'utilisateur connecté
-@router.get("/moi")
-def get_mon_abonnement(current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
-    membership  = db.query(GroupUser).filter(GroupUser.user_id == current_user.id).first()
+def get_active_subscription(db: Session, user: User) -> Subscription | None:
+    membership = db.query(GroupUser).filter(GroupUser.user_id == user.id).first()
     if not membership:
-        return {"premium" : False}
-    
-    subscription = db.query(Subscription).filter(
+        return None
+    return db.query(Subscription).filter(
         Subscription.group_id == membership.group_id,
         Subscription.status == SubscriptionStatus.ACTIVE,
         Subscription.ends_at > datetime.now()
     ).first()
-    
-    if subscription:
-        return {
-           "premium": True,
-           "ends_at": subscription.ends_at.isoformat(),
-           "status": subscription.status.value
-        }
-        
+
+
+def require_subscriber(
+    current_user: User = Depends(get_current_user), db: Session = Depends(get_db)
+) -> User:
+    if not get_active_subscription(db, current_user):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Abonnement requis")
+    return current_user
+
+
+#état de l'abonnement de l'utilisateur connecté
+@router.get("/moi")
+def get_mon_abonnement(current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    subscription = get_active_subscription(db, current_user)
+    if not subscription:
+        return {"premium": False}
+
     return {
-        "premium": False
+        "premium": True,
+        "ends_at": subscription.ends_at.isoformat(),
+        "status": subscription.status.value
     }
- 
+
+
 #acheter l'abonnement IA
 @router.post("/", status_code=201)
 def acheter_abonnement(current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):

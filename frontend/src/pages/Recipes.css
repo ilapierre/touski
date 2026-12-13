@@ -26,7 +26,74 @@
 }
 
 .recipes-grid > li {
+  position: relative;
   display: flex;
+}
+
+.group-recipe-btn {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 2.2em;
+  height: 2.2em;
+  padding: 0;
+  color: #e5736a;
+  background: rgb(255 255 255 / 0.92);
+  border: 1px solid #f2d9c8;
+  border-radius: 50%;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.15);
+  cursor: pointer;
+  transition: transform 0.15s;
+}
+
+.group-recipe-btn svg {
+  width: 1.25em;
+  height: 1.25em;
+}
+
+.group-recipe-btn:hover {
+  transform: scale(1.06);
+}
+
+.group-recipe-btn.active {
+  background: #e5736a;
+  color: #fff;
+  border-color: #e5736a;
+}
+
+.makeable-toggle {
+  margin-bottom: 1rem;
+  padding: 0.5rem 1.1rem;
+  color: #1f5f3f;
+  background: #fff;
+  border: 2px solid #1f5f3f;
+  border-radius: 999px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.makeable-toggle.active {
+  color: #fff;
+  background: #1f5f3f;
+}
+
+.pantry-badge {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+  padding: 0.2rem 0.65rem;
+  color: #fff;
+  background: #1f5f3f;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.25);
+}
+
+.recipes-grid > li > .group-recipe-btn {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
 }
 
 .pagination {

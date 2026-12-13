@@ -16,3 +16,4 @@ C'est un logiciel qui simplifie l'organisation virtuelle du réfrigérateur des 
 - [Base de données](database)
 - [Migrations](migrations)
 - [Scraper](scraper)
+- [Recettes](recettes)

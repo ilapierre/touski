@@ -30,6 +30,8 @@ copy .env.template .env
 | `ENVIRONMENT` | Nom de l'environnement (`prod`, `dev` ou `test`) |
 | `DATABASE_URL` | URL de connexion à la base de données |
 | `SECRET_KEY` | Clé secrète |
+| `GEMINI_API_KEY` | Clé de l'API Gemini (génération de recettes) |
+| `GEMINI_MODEL` | Modèle Gemini utilisé (ex. `gemini-2.5-flash`) |
 
 Touski utilise MySQL pour la production ou SQLite pour le développement. Le dialecte est déterminé par `DATABASE_URL`. `ENVIRONMENT` doit rester cohérent avec celui-ci : la valeur `prod` active la syntaxe SQL de MySQL pour certaines requêtes, toute autre valeur utilise celle de SQLite.
 ```bash
