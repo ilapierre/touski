@@ -2,6 +2,8 @@ import "./Profil.css";
 import photoProfilDefault from "../assets/photo-profil-vide.jpg";
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router";
+import RestrictionModal from "../components/RestrictionModal";
+import { useRestrictions } from "../restrictions";
 
 const API_URL = "/api";
 
@@ -13,6 +15,11 @@ function Profil() {
   const [fichierPhoto, setFichierPhoto] = useState(null);
   const [erreur, setErreur] = useState("");
   const navigate = useNavigate();
+
+  //pour les restrictions
+  const [showModal, setShowModal] = useState(false);
+  const [restrictions, setRestrictions] = useState([]); // clés (ex. "nuts")
+  const { label: libelle } = useRestrictions();
 
   useEffect(() => {
     async function chargerProfil() {
@@ -229,8 +236,32 @@ function Profil() {
 
       <section className="profil-section">
         <h3>Mes restrictions alimentaires :</h3>
-        <p className="profil-vide">Aucune restriction pour l'instant.</p>
+        {restrictions.length === 0 ? (
+          <p className="profil-vide">Aucune restriction pour l'instant.</p>
+        ) : (
+          <ul>
+            {restrictions.map((key) => (
+              <li key={key}>{libelle(key)}</li>
+            ))}
+          </ul>
+        )}
+        <button
+          type="button"
+          className="profil-restrictions-btn"
+          onClick={() => setShowModal(true)}
+        >
+          <span aria-hidden="true">✎</span> Modifier
+        </button>
       </section>
+
+      {showModal && (
+        <RestrictionModal
+          userId={user.id}
+          selected={restrictions}
+          onClose={() => setShowModal(false)}
+          onSaved={setRestrictions}
+        />
+      )}
 
       <section className="profil-section">
         <h3>Groupe :</h3>

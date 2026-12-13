@@ -10,7 +10,14 @@ nav_order: 3
 Le projet est divisé en deux parties :
 
 - **Backend** (Python) dans `src/touski/`, avec FastAPI et SQLAlchemy.
-- **Frontend** (React + Vite) dans `frontend/touski/`.
+- **Frontend** (React + Vite) dans `frontend/`.
+
+```
+Navigateur ──► Frontend (Vite, React) ──/api──► Backend (FastAPI :8080) ──► BD (SQLite ou MySQL)
+                                                      │
+                                                      ├──► APIs externes (TheMealDB)
+                                                      └──► static/ (images)
+```
 
 ## Backend
 
@@ -18,16 +25,23 @@ Le projet est divisé en deux parties :
 src/touski/
 ├── main.py
 ├── core/
-│   └── config.py
+│   ├── config.py
+│   ├── dependencies.py
+│   └── security.py
 ├── db/
-│   ├── database.py
-│   └── utils.py
-└── models/
+│   └── database.py
+├── models/
+├── routers/
+├── services/
+└── scripts/
+    └── scraper.py
 ```
 
-- **`core/config.py`**: Charge le fichier d'environnement `.env` et expose ses variables. Le programme s'arrête si le fichier ou une variable est
-  manquant.
-- **`db/database.py`**: Définit modèle de base `Base`, dont héritent tous les modèles. Gère également les sessions et les connexions à la BD.
+**Notables:**
+- **`main.py`**: Crée l'application FastAPI, enregistre les routers et expose le dossier `static/` sous `/static`. Le dossier `static/` est résolu à partir du répertoire courant : le backend doit donc être lancé depuis la racine du projet.
+- **`static/`**: Stockage de données statiques (ex: images, fichiers, etc.).
+- **`core/config.py`**: Charge le fichier d'environnement `.env` et expose ses variables. Le programme s'arrête si le fichier ou une variable est manquant.
+- **`db/database.py`**: Définit le modèle de base `Base`, dont héritent tous les modèles, ainsi que l'engine et les sessions. Le dialecte (SQLite ou MySQL) est déduit de `DATABASE_URL`.
 - **`models/`**: Contient les tables. Tous les modèles doivent être importés dans `models/__init__.py` afin de faciliter l'import.
 - **`routers/`**: Un fichier par ressource (voir [Routes](#routes)).
 - **`services/`**: Logique métier et accès aux ressources externes (voir [Services](#services)).
@@ -61,7 +75,9 @@ La liste complète des routes est disponible via l'adresse `/docs` (Swagger) lor
 
 ## Base de données
 
-Le schéma est géré avec Alembic (voir [migrations.md](migrations.md)). Le schéma des tables est décrit dans [database.md](database.md).
+Le schéma est géré avec Alembic (voir [Migrations]({{ site.baseurl }}{% link migrations.md %})). Le schéma des tables est décrit dans [Base de données]({{ site.baseurl }}{% link database.md %}).
+
+Touski supporte deux dialectes : SQLite (développement) et MySQL (production). Le code et les migrations doivent fonctionner sur les deux. Cette compatibilité est vérifiée par le workflow GitHub Actions `migrations.yml`.
 
 ## Frontend
 

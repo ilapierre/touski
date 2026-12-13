@@ -143,7 +143,7 @@ function FoodModal({ food, onClose, onAdd }) {
             <h3>Allergènes</h3>
             <ul className="food-modal-allergens">
               {allergens.map((tag) => (
-                <li key={tag}>{allergenLabel(tag)}</li>
+                <li key={tag}>{label(tag)}</li>
               ))}
             </ul>
           </section>
