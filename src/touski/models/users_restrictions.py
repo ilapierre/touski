@@ -5,7 +5,7 @@ from .foods import Food
 from .users import User
 
 
-class UserRestrictions(Base):
+class UserRestriction(Base):
     __tablename__ = "users_restrictions"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
