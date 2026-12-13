@@ -97,7 +97,7 @@ const FoodForm = () => {
     return Object.keys(errs).length === 0;
   };
 
-const donnees = {name: formData.nom, calories: Number(formData.calories), fat: Number(formData.gras), proteines: Number(formData.proteines), carbohydrates: Number(formData.glucides)};
+  const donnees = { name: formData.nom, calories: Number(formData.calories), fat: Number(formData.gras), proteines: Number(formData.proteines), carbohydrates: Number(formData.glucides) };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -125,11 +125,10 @@ const donnees = {name: formData.nom, calories: Number(formData.calories), fat: N
         });
         const data = await res.json();
         if (res.ok) {
-          storedFoods((prevFoods) =>
-            prevFoods.map((aliment) =>
-              aliment.id === alimentId ? data : aliment,
-            ),
+          const misAJour = storedFoods.map((aliment) =>
+            aliment.id === alimentId ? formData : aliment,
           );
+          localStorage.setItem("aliments", JSON.stringify(misAJour));
           setMessage(`Aliment "${formData.nom}" modifié avec succès !`);
         } else {
           setError(data.error || "Erreur ! L'aliment n'a pu être modifié.");
@@ -200,7 +199,7 @@ const donnees = {name: formData.nom, calories: Number(formData.calories), fat: N
             type="file"
             name="food_image"
             onChange={handleChange}
-          /> {fichier && <img src={fichier}/>}
+          /> {fichier && <img src={fichier} />}
         </div>
 
         <div className="control">
