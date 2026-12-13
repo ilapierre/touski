@@ -1,6 +1,6 @@
 from datetime import datetime
 from touski.models.groups import Group
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 from touski.core.dependencies import get_current_user
@@ -72,6 +72,7 @@ def add_to_frigo(
 
 @router.get("/")
 def get_frigo(
+    request: Request,
     db: Session = Depends(get_db),
     user = Depends(get_current_user),
 ):
@@ -83,9 +84,11 @@ def get_frigo(
         .all()
     )
 
+    base_url = str(request.base_url)
     return [
         {
             **{c.name: getattr(food, c.name) for c in Food.__table__.columns},
+            "image_url": f"{base_url}static/images/{food.image_url}" if food.image_url else None,
             "frigo_id": gf.id,
             "frigo_quantity": gf.quantity,
             "expires_at": gf.expires_at,
