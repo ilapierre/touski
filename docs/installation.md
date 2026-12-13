@@ -52,7 +52,14 @@ uv sync
 uv run alembic upgrade head
 ```
 
-5. Lancer le backend:
+5. Ajouter des aliments (optionnel). Alternative simple au [scraper]({{ site.baseurl }}{% link scraper.md %}), sans fichier à télécharger: le script récupère les images et les macros sur Open Food Facts.
+```bash
+uv run python scripts/seed_foods.py                # liste d'aliments courants
+uv run python scripts/seed_foods.py butter eggs    # aliments au choix (en anglais)
+uv run python scripts/seed_foods.py --group 1      # les ajoute aussi au frigo du groupe 1
+```
+
+6. Lancer le backend:
 ```bash
 uv run fastapi run src/touski/main.py --port 8080
 ```
